@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ..base_client_side import BaseClientSide
@@ -34,7 +35,14 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-class NoiseLearnerV3(BaseClientSide[NoiseLearnerV3Options]):
+@dataclass(frozen=True)
+class NoiseLearnerV3Inputs:
+    """The inputs of NoiseLearnerV3."""
+
+    instructions: Iterable[CircuitInstruction]
+
+
+class NoiseLearnerV3(BaseClientSide[NoiseLearnerV3Inputs, NoiseLearnerV3Options]):
     """Class for executing noise learning experiments.
 
     The noise learner allows characterizing the noise processes affecting target instructions, based
@@ -64,6 +72,8 @@ class NoiseLearnerV3(BaseClientSide[NoiseLearnerV3Options]):
            `arXiv:2201.09866 [quant-ph] <https://arxiv.org/abs/2201.09866>`_
     """
 
+    _prepare_fn = staticmethod(prepare_nlv3)
+
     semantic_role = "noise_learner_v3"
 
     def _get_default_options(self) -> NoiseLearnerV3Options:
@@ -82,9 +92,9 @@ class NoiseLearnerV3(BaseClientSide[NoiseLearnerV3Options]):
             A :class:`~.QuantumProgram` suitable for execution, along with the corresponding
                 :class:`~.ExecutorOptions`.
         """
+        inputs = NoiseLearnerV3Inputs(instructions=instructions)
         return self._prepare(
-            prepare_fn=prepare_nlv3,
-            instructions=instructions,
+            inputs=inputs,
             options=self.options,
             backend=self._backend,
         )
@@ -106,4 +116,7 @@ class NoiseLearnerV3(BaseClientSide[NoiseLearnerV3Options]):
         Returns:
             The submitted job.
         """
-        return self._run(instructions=instructions, dry_run=dry_run)
+        inputs = NoiseLearnerV3Inputs(instructions=instructions)
+        return self._run(
+            inputs=inputs, dry_run=dry_run, options=self.options, backend=self._backend
+        )

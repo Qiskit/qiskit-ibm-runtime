@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
 from qiskit.primitives.base import BaseEstimatorV2
@@ -42,7 +43,16 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-class Estimator(BaseClientSide[EstimatorOptions], BaseEstimatorV2):
+@dataclass(frozen=True)
+class EstimatorInputs:
+    """The inputs of Estimator."""
+
+    pubs: Iterable[EstimatorPubLike]
+
+    precision: float | None = None
+
+
+class Estimator(BaseClientSide[EstimatorInputs, EstimatorOptions], BaseEstimatorV2):
     """Client-side Estimator primitive for IBM Quantum Compute (formerly Qiskit Runtime).
 
     This is an implementation of Estimator built on top of the Executor primitive,
@@ -90,6 +100,8 @@ class Estimator(BaseClientSide[EstimatorOptions], BaseEstimatorV2):
             See :class:`~qiskit_ibm_runtime.options_models.EstimatorOptions`
             for all available options.
     """
+
+    _prepare_fn = staticmethod(prepare_estimator)
 
     semantic_role = "estimator_v2"
 
@@ -190,11 +202,10 @@ class Estimator(BaseClientSide[EstimatorOptions], BaseEstimatorV2):
             A :class:`~.QuantumProgram` suitable for execution, along with the corresponding
                 :class:`~.ExecutorOptions`.
         """
+        inputs = EstimatorInputs(pubs=pubs, precision=precision)
         return self._prepare(
-            prepare_fn=prepare_estimator,
-            pubs=pubs,
+            inputs=inputs,
             options=self.options,
-            precision=precision,
             add_tags=self._service.is_local,
             backend=self._backend,
         )
@@ -235,4 +246,11 @@ class Estimator(BaseClientSide[EstimatorOptions], BaseEstimatorV2):
             IBMInputValueError: If no pubs are provided, if precision is not properly
                 specified, or if unsupported options are detected.
         """
-        return self._run(pubs=pubs, precision=precision, dry_run=dry_run)
+        inputs = EstimatorInputs(pubs=pubs, precision=precision)
+        return self._run(
+            inputs=inputs,
+            dry_run=dry_run,
+            options=self.options,
+            add_tags=self._service.is_local,
+            backend=self._backend,
+        )

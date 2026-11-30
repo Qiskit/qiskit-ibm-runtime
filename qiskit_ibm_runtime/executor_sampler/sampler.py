@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, get_args
 
 from qiskit.primitives.base import BaseSamplerV2
@@ -41,7 +42,16 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-class Sampler(BaseClientSide[SamplerOptions], BaseSamplerV2):
+@dataclass(frozen=True)
+class SamplerInputs:
+    """The inputs of Sampler."""
+
+    pubs: Iterable[SamplerPubLike]
+
+    shots: int | None = None
+
+
+class Sampler(BaseClientSide[SamplerInputs, SamplerOptions], BaseSamplerV2):
     """Client-side Sampler primitive for IBM Quantum Compute (formerly Qiskit Runtime).
 
     This is an implementation of Sampler built on top of the Executor primitive,
@@ -91,6 +101,8 @@ class Sampler(BaseClientSide[SamplerOptions], BaseSamplerV2):
         options: Sampler options. See :class:`~qiskit_ibm_runtime.options_models.SamplerOptions`
             for all available options.
     """
+
+    _prepare_fn = staticmethod(prepare_sampler)
 
     semantic_role = "sampler_v2"
 
@@ -154,11 +166,10 @@ class Sampler(BaseClientSide[SamplerOptions], BaseSamplerV2):
             A :class:`~.QuantumProgram` suitable for execution, along with the corresponding
                 :class:`~.ExecutorOptions`.
         """
+        inputs = SamplerInputs(pubs=pubs, shots=shots)
         return self._prepare(
-            prepare_fn=prepare_sampler,
-            pubs=pubs,
+            inputs=inputs,
             options=self.options,
-            shots=shots,
             add_tags=self._service.is_local,
             backend=self._backend,
         )
@@ -190,4 +201,11 @@ class Sampler(BaseClientSide[SamplerOptions], BaseSamplerV2):
         Returns:
             The submitted job.
         """
-        return self._run(pubs=pubs, shots=shots, dry_run=dry_run)
+        inputs = SamplerInputs(pubs=pubs, shots=shots)
+        return self._run(
+            inputs=inputs,
+            dry_run=dry_run,
+            options=self.options,
+            add_tags=self._service.is_local,
+            backend=self._backend,
+        )

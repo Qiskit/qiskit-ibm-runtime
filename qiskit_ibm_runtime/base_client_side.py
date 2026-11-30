@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 from abc import ABC, abstractmethod
+from dataclasses import fields
 from typing import TYPE_CHECKING, Any, ClassVar, Generic, Literal, TypeVar
 
 from .base_primitive import get_mode_service_backend
@@ -35,11 +36,12 @@ if TYPE_CHECKING:
     from .session import Session
 
 OptionsT = TypeVar("OptionsT", bound="BaseOptionsModel")
+InputsT = TypeVar("InputsT")
 
 logger = logging.getLogger(__name__)
 
 
-class BaseClientSide(ABC, Generic[OptionsT]):
+class BaseClientSide(ABC, Generic[InputsT, OptionsT]):
     """Base class for all client-side execution models.
 
     Args:
@@ -52,6 +54,9 @@ class BaseClientSide(ABC, Generic[OptionsT]):
             for more information about execution modes.
         options: The options of this program.
     """
+
+    _prepare_fn: Callable[..., tuple[QuantumProgram, ExecutorOptions]]
+    """The function called to prepare the inputs and options for execution."""
 
     options: OptionsT
     """The options of this program."""
@@ -116,28 +121,33 @@ class BaseClientSide(ABC, Generic[OptionsT]):
             The submitted job.
         """
 
-    def _prepare(
-        self, prepare_fn: Callable, **kwargs: Any
-    ) -> tuple[QuantumProgram, ExecutorOptions]:
+    def _prepare(self, inputs: InputsT, **kwargs: Any) -> tuple[QuantumProgram, ExecutorOptions]:
         """Prepare a program's inputs and add a semantic role.
 
         Args:
-            prepare_fn: The callable used to prepare the program's inputs.
-            **kwargs: The keyword arguments for `prepare_fn`.
+            inputs: The inputs used to prepare the program.
+            **kwargs: Additional keyword arguments.
 
         Returns:
             A :class:`~.QuantumProgram` suitable for execution, along with the corresponding
                 :class:`~.ExecutorOptions`.
         """
         logger.info("Starting pre-processing")
-        quantum_program, executor_options = prepare_fn(**kwargs)
+        input_args = {
+            input_field.name: getattr(inputs, input_field.name)
+            for input_field in fields(inputs)  # type: ignore
+        }
+        quantum_program, executor_options = self._prepare_fn(**input_args, **kwargs)
         quantum_program._semantic_role = self.semantic_role
         return quantum_program, executor_options
 
-    def _run(self, dry_run: bool = False, **kwargs: Any) -> RuntimeJobV2 | LocalRuntimeJob:
+    def _run(
+        self, inputs: InputsT, dry_run: bool = False, **kwargs: Any
+    ) -> RuntimeJobV2 | LocalRuntimeJob:
         """Prepare this program's inputs and submit the resulting quantum program to the executor.
 
         Args:
+            inputs: The inputs used to prepare the program.
             dry_run: If ``True``, performs a dry run without executing the job on a QPU. This
                 mode can be used to validate the job, estimate usage consumption, and retrieve
                 circuit timing metadata. Returned results preserve the expected schema but
@@ -145,12 +155,12 @@ class BaseClientSide(ABC, Generic[OptionsT]):
                 results. Unlike the fake backends, the processing of this dry run happens on the
                 server-side, so the job may not finish immediately and access to this feature
                 may be restricted.
-            **kwargs: The inputs of this program, forwarded to :meth:`prepare`.
+            **kwargs: Additional keyword arguments, forwarded to :meth:`_prepare`.
 
         Returns:
             The submitted job.
         """
-        quantum_program, executor_options = self.prepare(**kwargs)
+        quantum_program, executor_options = self._prepare(inputs=inputs, **kwargs)
         executor = Executor(mode=self._mode or self._backend, options=executor_options)
 
         logger.info(
