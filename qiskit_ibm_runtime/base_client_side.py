@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import logging
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Any, Generic, Literal, TypeVar
+from typing import TYPE_CHECKING, Any, ClassVar, Generic, Literal, TypeVar
 
 from .base_primitive import get_mode_service_backend
 from .executor import Executor
@@ -56,7 +56,7 @@ class BaseClientSide(ABC, Generic[OptionsT]):
     options: OptionsT
     """The options of this program."""
 
-    semantic_role: Literal["sampler_v2", "noise_learner_v3", "estimator_v2"]
+    semantic_role: ClassVar[Literal["sampler_v2", "noise_learner_v3", "estimator_v2"]]
     """The semantic role of the execution model."""
 
     def __init__(
