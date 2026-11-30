@@ -1,6 +1,6 @@
 # This code is part of Qiskit.
 #
-# (C) Copyright IBM 2025.
+# (C) Copyright IBM 2025-206.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -22,9 +22,9 @@ jobs:
       # avoid cancellation of in-progress jobs if any matrix job fails
       fail-fast: false
       matrix:
-        python-version: [ '3.11' ]
-        os: [ "ubuntu-latest" ]
-        environment: [ "ibm-cloud-production", "ibm-cloud-staging" ]
+        python-version: ["3.11"]
+        os: ["ubuntu-latest"]
+        environment: ["ibm-cloud-production", "ibm-cloud-staging"]
     environment: ${{ matrix.environment }}
     env:
       QISKIT_IBM_TOKEN: ${{ secrets.QISKIT_IBM_TOKEN }}

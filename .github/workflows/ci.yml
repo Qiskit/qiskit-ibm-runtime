@@ -1,6 +1,6 @@
 # This code is part of Qiskit.
 #
-# (C) Copyright IBM 2021.
+# (C) Copyright IBM 2021-2026.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -11,8 +11,7 @@
 # that they have been altered from the originals.
 
 name: CI
-on:
-  [ push, pull_request ]
+on: [push, pull_request]
 # save resources: cancel redundant workflow runs on the same branch when new commits are pushed
 concurrency:
   group: ci-${{ github.ref }}
@@ -29,7 +28,7 @@ jobs:
       - name: Set up Python 3.11
         uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: "3.11"
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -48,7 +47,7 @@ jobs:
       - name: Set up Python 3.11
         uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: "3.11"
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -71,13 +70,13 @@ jobs:
   unit-tests:
     if: github.repository_owner == 'Qiskit'
     # only kick-off test cases when basic code quality checks succeed
-    needs: [ "code-quality" , "documentation" ]
+    needs: ["code-quality", "documentation"]
     name: Run unit tests - python${{ matrix.python-version }}-${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        python-version: ['3.11', '3.12', '3.13', '3.14', '3.15']
-        os: [ "macos-latest", "ubuntu-latest", "windows-latest" ]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        os: ["macos-latest", "ubuntu-latest", "windows-latest"]
     env:
       QISKIT_IN_PARALLEL: True
       QISKIT_IBM_RUNTIME_LOG_LEVEL: DEBUG
@@ -115,14 +114,14 @@ jobs:
           fail-on-error: false
   unit-tests-lowest-versions:
     name: Run unit tests with lowest versions - python${{ matrix.python-version }}-${{ matrix.os }}
-    needs: [ "code-quality" , "documentation" ]
+    needs: ["code-quality", "documentation"]
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         # Limit the combinations to the minimal Python version supported and linux.
-        python-version: [ '3.11' ]
-        os: [ "ubuntu-latest" ]
+        python-version: ["3.11"]
+        os: ["ubuntu-latest"]
     env:
       QISKIT_IN_PARALLEL: True
       QISKIT_IBM_RUNTIME_LOG_LEVEL: DEBUG
@@ -150,14 +149,14 @@ jobs:
         run: make unit-test-coverage
   benchmarks:
     name: Run benchmarks - ${{ matrix.environment }} (with --benchmark-disable)
-    needs: [ "code-quality" , "documentation" ]
+    needs: ["code-quality", "documentation"]
     runs-on: ${{ matrix.os }}
     strategy:
       # avoid cancellation of in-progress jobs if any matrix job fails
       fail-fast: false
       matrix:
-        python-version: [ '3.11' ]
-        os: [ "ubuntu-latest" ]
+        python-version: ["3.11"]
+        os: ["ubuntu-latest"]
     env:
       QISKIT_IN_PARALLEL: True
       QISKIT_IBM_RUNTIME_LOG_LEVEL: DEBUG
@@ -179,16 +178,16 @@ jobs:
   integration-tests:
     if: ${{github.event_name == 'push' && github.repository_owner == 'Qiskit' && !contains(github.ref, 'gh-readonly-queue') }}
     # only kick-off resource intensive integration tests if unit tests and all basic checks succeeded
-    needs: [ "unit-tests"  ]
+    needs: ["unit-tests"]
     name: Run integration tests - ${{ matrix.environment }}
     runs-on: ${{ matrix.os }}
     strategy:
       # avoid cancellation of in-progress jobs if any matrix job fails
       fail-fast: false
       matrix:
-        python-version: [ '3.11' ]
-        os: [ "ubuntu-latest" ]
-        environment: ["ibm-cloud-production" ]
+        python-version: ["3.11"]
+        os: ["ubuntu-latest"]
+        environment: ["ibm-cloud-production"]
     environment: ${{ matrix.environment }}
     env:
       QISKIT_IBM_TOKEN: ${{ secrets.QISKIT_IBM_TOKEN }}
@@ -218,7 +217,7 @@ jobs:
   tests-finished:
     if: github.repository_owner == 'Qiskit'
     name: Submit code coverage metrics
-    needs: [ unit-tests ]
+    needs: [unit-tests]
     runs-on: ubuntu-latest
     steps:
       - name: Notify coveralls.io that all parallel tests have finished
