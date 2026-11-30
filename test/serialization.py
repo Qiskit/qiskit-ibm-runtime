@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING, Any
 from qiskit_ibm_runtime.decoders.result_decoder import ResultDecoder
 
 if TYPE_CHECKING:
-    from typing_extensions import Self
+    from typing import Self
 
 
 def get_complex_types() -> dict:

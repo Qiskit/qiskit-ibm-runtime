@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 import pytest
@@ -200,10 +200,10 @@ class TestIntegrationRetrieveJob:
     ) -> None:
         """Test retrieving jobs by creation date."""
         service = dependencies.service
-        current_time = datetime.now(timezone.utc) - timedelta(minutes=1)
+        current_time = datetime.now(UTC) - timedelta(minutes=1)
         job = submit_bell_job()
         job.wait_for_final_state()
-        time_after_job = datetime.now(timezone.utc) + timedelta(minutes=1)
+        time_after_job = datetime.now(UTC) + timedelta(minutes=1)
         rjobs = service.jobs(
             created_before=time_after_job, created_after=current_time, pending=False, limit=20
         )
