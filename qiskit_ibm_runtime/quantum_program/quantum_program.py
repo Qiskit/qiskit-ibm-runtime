@@ -18,9 +18,9 @@ from typing import TYPE_CHECKING, Literal
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
+    from typing import Self
 
     from qiskit.quantum_info import PauliLindbladMap
-    from typing_extensions import Self
 
 from samplomatic.quantum_program import (  # noqa: F401,TC002
     CircuitItem,

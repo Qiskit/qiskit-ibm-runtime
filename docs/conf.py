@@ -80,7 +80,7 @@ rst_epilog = f".. |ibm_quantum_schemas_version| replace:: ``{ibm_quantum_schemas
 
 if not hasattr(typing, "Self"):
     try:
-        from typing_extensions import Self
+        from typing import Self
     except ImportError:
 
         class Self:  # type: ignore[no-redef]
