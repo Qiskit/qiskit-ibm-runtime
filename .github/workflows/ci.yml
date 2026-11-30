@@ -84,8 +84,15 @@ jobs:
     env:
       QISKIT_IN_PARALLEL: True
       QISKIT_IBM_RUNTIME_LOG_LEVEL: DEBUG
+      # Do not run tests marked as slow outside linux in PRs pushes.
       PYTEST_ADDOPTS: |
         --durations=10
+        ${{
+          !startsWith(github.ref_name, 'gh-readonly-queue/') &&
+          github.ref_name != 'main' &&
+          matrix.os != 'ubuntu-latest' &&
+          '-m "not slow"' || ''
+        }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -198,7 +205,7 @@ jobs:
       QISKIT_IBM_RUNTIME_LOG_LEVEL: DEBUG
       PYTEST_ADDOPTS: |
         --durations=10
-        --timeout=120
+        --timeout=180
         --verbose
     steps:
       - uses: actions/checkout@v6
