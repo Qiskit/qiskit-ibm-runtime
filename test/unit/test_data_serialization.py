@@ -23,7 +23,7 @@ import warnings
 import zlib
 from datetime import datetime
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pytest
@@ -50,6 +50,7 @@ from qiskit.utils.optionals import HAS_AER
 from samplomatic.transpiler import generate_boxing_pass_manager
 from samplomatic.utils import find_unique_box_instructions
 
+from qiskit_ibm_runtime.decoders.result_decoder import ResultDecoder
 from qiskit_ibm_runtime.execution_span import (
     DoubleSliceSpan,
     ExecutionSpans,
@@ -72,9 +73,10 @@ from qiskit_ibm_runtime.results.noise_learner import (
 )
 
 from ..registries import Job
-from ..serialization import SerializableClass, SerializableClassDecoder, get_complex_types
 
 if TYPE_CHECKING:
+    from typing import Self
+
     from qiskit.circuit import Gate
 
     from ..registries import BaseRegistry
@@ -357,6 +359,51 @@ def spans_to_serialize() -> tuple[SliceSpan, DoubleSliceSpan, TwirledSliceSpan, 
     return slice_span, double_span, twirl1, twirl2
 
 
+def get_complex_types() -> dict:
+    """Return a dictionary with values of more complicated types."""
+    return {
+        "string": "foo",
+        "float": 1.5,
+        "complex": 2 + 3j,
+        "serializable_class": SerializableClass("foo"),
+    }
+
+
+class SerializableClass:
+    """Custom class with serialization methods."""
+
+    def __init__(self, value: Any):
+        self.value = value
+
+    def to_json(self) -> str:
+        """To JSON serializable."""
+        return json.dumps({"value": self.value})
+
+    @classmethod
+    def from_json(cls, json_str: str) -> Self:
+        """From JSON serializable."""
+        return cls(**json.loads(json_str))
+
+    def __eq__(self, other: Any) -> bool:
+        if isinstance(other, str):
+            return self.value == self.from_json(other).value
+        return self.value == other.value
+
+
+class SerializableClassDecoder(ResultDecoder):
+    """Decoder used for decode SerializableClass in job result."""
+
+    @classmethod
+    def decode(cls, data):
+        """Decode input data."""
+        decoded = super().decode(data)
+        if "serializable_class" in decoded:
+            decoded["serializable_class"] = SerializableClass.from_json(
+                decoded["serializable_class"]
+            )
+        return decoded
+
+
 class TestDataSerialization:
     """Class for testing runtime data serialization."""
 
@@ -516,6 +563,7 @@ class TestDataSerialization:
             assert decoded["fidelity"] is None
             assert len(warn_cm) == 1
 
+    @pytest.mark.slow
     @pytest.mark.parametrize(
         "object_",
         [

@@ -75,22 +75,6 @@ nbsphinx_prolog += link_str + "{{ docname }}"
 rst_epilog = f".. |ibm_quantum_schemas_version| replace:: ``{ibm_quantum_schemas_release}``"
 
 # ----------------------------------------------------------------------------------
-# Patch 'Self' for Python < 3.11 if missing
-# ----------------------------------------------------------------------------------
-
-if not hasattr(typing, "Self"):
-    try:
-        from typing_extensions import Self
-    except ImportError:
-
-        class Self:  # type: ignore[no-redef]
-            """Dummy fallback for 'Self' for older python versions."""
-
-            pass
-
-    typing.Self = Self  # type: ignore[attr-defined]
-
-# ----------------------------------------------------------------------------------
 # Intersphinx
 # ----------------------------------------------------------------------------------
 

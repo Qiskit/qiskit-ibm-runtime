@@ -12,7 +12,7 @@
 
 """Tests the quantum program converters."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import numpy as np
 from ibm_quantum_schemas.common import CompressedTensorModel as TensorModel
@@ -169,8 +169,8 @@ class TestQuantumProgramConverters:
         meas1 = np.array([[False], [True], [True]])
         meas2 = np.array([[True, True], [True, False], [False, False]])
         meas_flips = np.array([[False, False]])
-        chunk_start = datetime(2025, 12, 30, 14, 10, tzinfo=timezone.utc)
-        chunk_stop = datetime(2025, 12, 30, 14, 15, tzinfo=timezone.utc)
+        chunk_start = datetime(2025, 12, 30, 14, 10, tzinfo=UTC)
+        chunk_stop = datetime(2025, 12, 30, 14, 15, tzinfo=UTC)
 
         chunk_model = ChunkSpan(
             start=chunk_start,
