@@ -37,9 +37,10 @@ if TYPE_CHECKING:
 
     from ..batch import Batch
     from ..fake_provider.local_runtime_job import LocalRuntimeJob
+    from ..options_models import ExecutorOptions
+    from ..quantum_program import QuantumProgram
     from ..runtime_job_v2 import RuntimeJobV2
     from ..session import Session
-
 
 logger = logging.getLogger(__name__)
 
@@ -179,6 +180,36 @@ class Sampler(BaseSamplerV2):
         """
         return finalize_sampler_options(self.options)
 
+    def prepare(
+        self, pubs: Iterable[SamplerPubLike], *, shots: int | None = None
+    ) -> tuple[QuantumProgram, ExecutorOptions]:
+        """The function used to map the inputs of Sampler to the inputs of Executor.
+
+        Args:
+            pubs: An iterable of pub-like objects. For example, a list of circuits
+                  or tuples ``(circuit, parameter_values)``.
+            shots: The total number of shots to sample for each sampler pub that does
+                   not specify its own shots. If ``None``, the value from
+                   ``options.default_shots`` will be used.
+
+        Returns:
+            A :class:`~.QuantumProgram` suitable for execution, along with the corresponding
+                :class:`~.ExecutorOptions`.
+        """
+        # Pre-process: Convert Sampler input into a QuantumProgram
+        logger.info("Starting pre-processing")
+        quantum_program, executor_options = prepare(
+            pubs,
+            self.options,
+            shots,
+            add_tags=self._service.is_local,
+            backend=self._backend,
+        )
+
+        # Set semantic role for post-processing dispatch
+        quantum_program._semantic_role = "sampler_v2"
+        return quantum_program, executor_options
+
     def run(
         self, pubs: Iterable[SamplerPubLike], *, shots: int | None = None, dry_run: bool = False
     ) -> RuntimeJobV2 | LocalRuntimeJob:
@@ -206,19 +237,7 @@ class Sampler(BaseSamplerV2):
         Returns:
             The submitted job.
         """
-        # Pre-process: Convert Sampler input into a QuantumProgram
-        logger.info("Starting pre-processing")
-        quantum_program, executor_options = prepare(
-            pubs,
-            self.options,
-            shots,
-            add_tags=self._service.is_local,
-            backend=self._backend,
-        )
-
-        # Set semantic role for post-processing dispatch
-        quantum_program._semantic_role = "sampler_v2"
-
+        quantum_program, executor_options = self.prepare(pubs=pubs, shots=shots)
         executor = Executor(mode=self._mode or self._backend, options=executor_options)
 
         logger.info(
