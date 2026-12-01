@@ -181,6 +181,7 @@ commands = [
         "-W",
         "-b",
         "html",
+        { replace = "posargs", extend = true },
         "{tox_root}/docs",
         "{tox_root}/docs/_build/html",
     ],
