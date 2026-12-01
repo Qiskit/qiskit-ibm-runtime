@@ -290,6 +290,7 @@ doc = [
     "Sphinx>=8,<9",
     "sphinxcontrib-katex==0.9.9",
     "towncrier",
+    "tox>=4.21",
 ]
 
 dev = [
