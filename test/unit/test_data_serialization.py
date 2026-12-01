@@ -75,8 +75,9 @@ from qiskit_ibm_runtime.results.noise_learner import (
 from ..registries import Job
 
 if TYPE_CHECKING:
+    from typing import Self
+
     from qiskit.circuit import Gate
-    from typing_extensions import Self
 
     from ..registries import BaseRegistry
 from ..utils import bell
