@@ -12,7 +12,7 @@
 
 """Tests the class ``QuantumProgramResult``."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import numpy as np
 import pytest
@@ -30,7 +30,7 @@ from qiskit_ibm_runtime.results.quantum_program import (
 
 def make_span(start_s: float, stop_s: float, size: int = 1) -> ChunkSpan:
     """Helper to build a ``ChunkSpan`` with a single ``ChunkPart``."""
-    epoch = datetime(2025, 1, 1, tzinfo=timezone.utc)
+    epoch = datetime(2025, 1, 1, tzinfo=UTC)
     return ChunkSpan(
         start=epoch + timedelta(seconds=start_s),
         stop=epoch + timedelta(seconds=stop_s),
