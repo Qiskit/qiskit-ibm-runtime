@@ -14,6 +14,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, ConfigDict
@@ -44,8 +45,8 @@ class BaseOptionsModel(BaseModel):
         """Update the options."""
         for key, value in kwargs.items():
             current_field_value = getattr(self, key, None)
-            if isinstance(current_field_value, BaseOptionsModel):
-                # If the field is a nested model, recursively update.
+            if isinstance(current_field_value, BaseOptionsModel) and isinstance(value, Mapping):
+                # If the field is a nested model and the update is a mapping, recursively update.
                 current_field_value.update(**value)
             else:
                 setattr(self, key, value)
