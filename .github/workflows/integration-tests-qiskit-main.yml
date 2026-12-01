@@ -1,6 +1,6 @@
 # This code is part of Qiskit.
 #
-# (C) Copyright IBM 2024.
+# (C) Copyright IBM 2024-2026.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -14,7 +14,7 @@ name: Integration Tests (Qiskit Main)
 on:
   schedule:
     # run integration tests against Qiskit main once a week
-    - cron: '0 0 * * 0'
+    - cron: "0 0 * * 0"
   workflow_dispatch:
 jobs:
   integration-tests:
@@ -25,9 +25,9 @@ jobs:
       # avoid cancellation of in-progress jobs if any matrix job fails
       fail-fast: false
       matrix:
-        python-version: [ "3.11" ]
-        os: [ "ubuntu-latest" ]
-        environment: ["ibm-cloud-production", "ibm-cloud-staging" ]
+        python-version: ["3.11"]
+        os: ["ubuntu-latest"]
+        environment: ["ibm-cloud-production", "ibm-cloud-staging"]
     environment: ${{ matrix.environment }}
     env:
       QISKIT_IBM_TOKEN: ${{ secrets.QISKIT_IBM_TOKEN }}
@@ -51,6 +51,6 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e '.[test,performance,visualization]' git+https://github.com/Qiskit/qiskit.git
+          pip install -e '.[test,performance,visualization,noise-learning]' git+https://github.com/Qiskit/qiskit.git
       - name: Run integration tests
         run: make integration-test

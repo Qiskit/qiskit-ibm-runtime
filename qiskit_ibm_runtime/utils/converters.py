@@ -13,7 +13,7 @@
 """Utilities related to conversion."""
 
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from dateutil import parser, tz
@@ -37,7 +37,7 @@ def utc_to_local(utc_dt: datetime | str) -> datetime:
         utc_dt = parser.parse(utc_dt)
     if not isinstance(utc_dt, datetime):
         raise TypeError("Input `utc_dt` is not string or datetime.")
-    utc_dt = utc_dt.replace(tzinfo=timezone.utc)
+    utc_dt = utc_dt.replace(tzinfo=UTC)
     local_dt = utc_dt.astimezone(tz.tzlocal())
     return local_dt
 

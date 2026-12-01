@@ -14,7 +14,7 @@
 
 from __future__ import annotations
 
-from datetime import timezone
+from datetime import UTC
 from typing import TYPE_CHECKING
 
 from samplomatic.quantum_program import ChunkPart, ChunkSpan
@@ -57,8 +57,8 @@ def quantum_program_result_from_0_1(model: QuantumProgramResultModel_0_1) -> Qua
     metadata = Metadata(
         chunk_timing=[
             ChunkSpan(
-                span.start.replace(tzinfo=timezone.utc),
-                span.stop.replace(tzinfo=timezone.utc),
+                span.start.replace(tzinfo=UTC),
+                span.stop.replace(tzinfo=UTC),
                 [ChunkPart(part.idx_item, part.size) for part in span.parts],
             )
             for span in model.metadata.chunk_timing
@@ -78,8 +78,8 @@ def quantum_program_result_from_0_2(model: QuantumProgramResultModel_0_2) -> Qua
     metadata = Metadata(
         chunk_timing=[
             ChunkSpan(
-                span.start.replace(tzinfo=timezone.utc),
-                span.stop.replace(tzinfo=timezone.utc),
+                span.start.replace(tzinfo=UTC),
+                span.stop.replace(tzinfo=UTC),
                 [ChunkPart(part.idx_item, part.size) for part in span.parts],
             )
             for span in model.metadata.chunk_timing
@@ -115,8 +115,8 @@ def quantum_program_result_from_1_0(model: QuantumProgramResultModel_1_0) -> Qua
     metadata = Metadata(
         chunk_timing=[
             ChunkSpan(
-                span.start.replace(tzinfo=timezone.utc),
-                span.stop.replace(tzinfo=timezone.utc),
+                span.start.replace(tzinfo=UTC),
+                span.stop.replace(tzinfo=UTC),
                 [ChunkPart(part.idx_item, part.size) for part in span.parts],
             )
             for span in model.metadata.chunk_timing
@@ -154,8 +154,8 @@ def quantum_program_result_from_1_1(model: QuantumProgramResultModel_1_1) -> Qua
     metadata = Metadata(
         chunk_timing=[
             ChunkSpan(
-                span.start.replace(tzinfo=timezone.utc),
-                span.stop.replace(tzinfo=timezone.utc),
+                span.start.replace(tzinfo=UTC),
+                span.stop.replace(tzinfo=UTC),
                 [ChunkPart(part.idx_item, part.size) for part in span.parts],
             )
             for span in model.metadata.chunk_timing
@@ -193,8 +193,8 @@ def quantum_program_result_from_2_0(model: QuantumProgramResultModel_2_0) -> Qua
     metadata = Metadata(
         chunk_timing=[
             ChunkSpan(
-                span.start.replace(tzinfo=timezone.utc),
-                span.stop.replace(tzinfo=timezone.utc),
+                span.start.replace(tzinfo=UTC),
+                span.stop.replace(tzinfo=UTC),
                 [ChunkPart(part.idx_item, part.size) for part in span.parts],
             )
             for span in model.metadata.chunk_timing

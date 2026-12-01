@@ -49,7 +49,7 @@ version_scheme = "release-branch-semver"
 fallback_version = "0.52.0"
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 packages = ["qiskit_ibm_runtime", "test"]
 namespace_packages = true
 warn_redundant_casts = true
@@ -119,12 +119,15 @@ select = [
 ]
 
 ignore = [
-    "D105",   # undocumented-magic-method
-    "D107",   # undocumented-public-init
+    "D105", # undocumented-magic-method
+    "D107", # undocumented-public-init
 ]
 
 [tool.ruff.lint.flake8-type-checking]
-runtime-evaluated-base-classes = ["qiskit_ibm_runtime.options_models.base.BaseOptionsModel", "pydantic.BaseModel"]
+runtime-evaluated-base-classes = [
+    "qiskit_ibm_runtime.options_models.base.BaseOptionsModel",
+    "pydantic.BaseModel",
+]
 
 [tool.ruff.lint.isort]
 split-on-trailing-comma = false
@@ -134,24 +137,24 @@ split-on-trailing-comma = false
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = [
-    "D205",   # missing-blank-line-after-summary - allows for sphinx headers to remain
-    "D212",   # multi-line-summary-first-line - allows for sphinx headers to remain
-    "D415",   # missing-terminal-punctuation - allows for sphinx headers to remain
-    "E402",   # module-import-not-at-top-of-file
-    "F401",   # unused-import
-    "F403",   # undefined-local-with-import-star
+    "D205", # missing-blank-line-after-summary - allows for sphinx headers to remain
+    "D212", # multi-line-summary-first-line - allows for sphinx headers to remain
+    "D415", # missing-terminal-punctuation - allows for sphinx headers to remain
+    "E402", # module-import-not-at-top-of-file
+    "F401", # unused-import
+    "F403", # undefined-local-with-import-star
 ]
 
 "qiskit_ibm_runtime/__init__.py" = [
-    "I",      # isort -- requires specific import order and tweaks
+    "I", # isort -- requires specific import order and tweaks
 ]
 
 "qiskit_ibm_runtime/options/*options.py" = [
-    "TC",     # flake8-type-checking -- ruff moves Unset and Dict to TYPE_CHECKING block
+    "TC", # flake8-type-checking -- ruff moves Unset and Dict to TYPE_CHECKING block
 ]
 
 "test/**/*.py" = [
-    "S101",   # assert -- only allow them on files that contain pytest asserts
+    "S101", # assert -- only allow them on files that contain pytest asserts
 ]
 
 [tool.ruff.lint.pydocstyle]
@@ -159,14 +162,12 @@ convention = "google"
 
 [project]
 name = "qiskit-ibm-runtime"
-dynamic = [ "version" ]
+dynamic = ["version"]
 description = "IBM Quantum client for IBM Quantum Compute (formerly Qiskit Runtime)."
-readme = {file = "README.md", content-type = "text/markdown"}
-authors = [
-    {name = "Qiskit Development Team", email="qiskit@us.ibm.com"},
-]
-license = {text = "Apache 2.0"}
-classifiers=[
+readme = { file = "README.md", content-type = "text/markdown" }
+authors = [{ name = "Qiskit Development Team", email = "qiskit@us.ibm.com" }]
+license = { text = "Apache 2.0" }
+classifiers = [
     "Environment :: Console",
     "License :: OSI Approved :: Apache Software License",
     "Intended Audience :: Developers",
@@ -175,16 +176,17 @@ classifiers=[
     "Operating System :: MacOS",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering",
 ]
 
 keywords = ["qiskit", "sdk", "quantum", "api", "runtime", "ibm"]
 
-requires-python=">=3.10"
+requires-python = ">=3.11"
 
 dependencies = [
     "requests>=2.32.4",
@@ -217,29 +219,17 @@ issues = "https://github.com/Qiskit/qiskit-ibm-runtime/issues"
 
 # User-facing extras.
 
-visualization = [
-    "plotly>=5.23.0"
-]
+visualization = ["plotly>=5.23.0"]
 
-performance = [
-    "qiskit-aer>=0.17.0",
-]
+performance = ["qiskit-aer>=0.17.0"]
 
-noise-learning = [
-    "qiskit-noise-learning>=0.2.0; python_version >= '3.11'",
-]
+noise-learning = ["qiskit-noise-learning>=0.2.0"]
 
 # Developer extras.
 
-style = [
-    "mypy==2.3.0",
-    "pre-commit>=4",
-]
+style = ["mypy==2.3.0", "pre-commit>=4"]
 
-style_local = [
-    "mypy==2.3.0",
-    "ruff~=0.14.10",
-]
+style_local = ["mypy==2.3.0", "ruff~=0.14.10"]
 
 test = [
     "pytest>=9.1",

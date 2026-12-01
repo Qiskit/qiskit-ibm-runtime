@@ -1,6 +1,6 @@
 # This code is part of Qiskit.
 #
-# (C) Copyright IBM 2021.
+# (C) Copyright IBM 2021-2026.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -15,7 +15,7 @@ name: Deployment
 on:
   push:
     tags:
-      - '*'
+      - "*"
 
 jobs:
   Deploy:
@@ -25,7 +25,7 @@ jobs:
       id-token: write
     strategy:
       matrix:
-        python-version: ['3.10']
+        python-version: ["3.11"]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
