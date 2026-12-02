@@ -103,6 +103,11 @@ def hms_to_seconds(hms: str, msg_prefix: str = "") -> int:
     parsed_time = re.findall(r"(\d+[dhms])", hms)
     total_seconds = 0
 
+    # Reject strings with anything besides whole "<int><unit>" tokens, such as "1.5h" or "1h30",
+    # instead of silently dropping the unmatched parts.
+    if not re.fullmatch(r"\s*(\d+[dhms]\s*)+", hms):
+        raise IBMInputValueError(f"{msg_prefix} Invalid input: {hms}")
+
     if parsed_time:
         for time_unit in parsed_time:
             unit = time_unit[-1]

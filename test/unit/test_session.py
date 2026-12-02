@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from qiskit_ibm_runtime import Batch, SamplerV2, Session
-from qiskit_ibm_runtime.exceptions import IBMRuntimeError
+from qiskit_ibm_runtime.exceptions import IBMInputValueError, IBMRuntimeError
 from qiskit_ibm_runtime.fake_provider import FakeFractionalBackend, FakeManilaV2
 from qiskit_ibm_runtime.qiskit_runtime_service import QiskitRuntimeService
 
@@ -57,6 +57,14 @@ class TestSession:
         session = Session(backend=backend, max_time=max_time)
 
         assert session._max_time == expected_max_time
+
+    @pytest.mark.parametrize("max_time", ["1.5h", "1h30", "-30m", "30 minutes", "1h,30m"])
+    def test_invalid_max_time(self, max_time: str) -> None:
+        """Test that max time strings with unparsable parts are rejected."""
+        backend = FakeManilaV2()
+
+        with pytest.raises(IBMInputValueError):
+            Session(backend=backend, max_time=max_time)
 
     def test_run_after_close(self) -> None:
         """Test running after session is closed."""
