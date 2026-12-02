@@ -57,3 +57,7 @@ class TestBaseOptionsModel:
         # Should fail when trying to update a field with an invalid value.
         with pytest.raises(ValidationError):
             options.update(**{"a": None})
+
+        # Updating a nested field with a model instance, instead of a dict.
+        options.update(**{"nested": Nested(b="new_b", n=42)})
+        assert options.nested == Nested(b="new_b", n=42)
