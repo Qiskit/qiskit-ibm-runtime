@@ -98,7 +98,7 @@ markers = [
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 future-annotations = true
@@ -159,6 +159,44 @@ split-on-trailing-comma = false
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
+
+[tool.tox]
+requires = ["tox>=4.21"]
+env_list = ["docs"]
+
+[tool.tox.env.docs]
+use_develop = true
+env_dir = ".tox/docs"
+extras = ["dev", "doc", "performance"]
+pass_env = ["GITHUB_REF_NAME", "GITHUB_BASE_REF"]
+commands = [
+    [
+        "python",
+        "tools/concat_release_notes.py",
+    ],
+    [
+        "sphinx-build",
+        "-j",
+        "auto",
+        "-W",
+        "-b",
+        "html",
+        { replace = "posargs", extend = true },
+        "{tox_root}/docs",
+        "{tox_root}/docs/_build/html",
+    ],
+]
+
+[tool.tox.env.docs.set_env]
+VIRTUAL_ENV = "{env_dir}"
+LANGUAGE = "en_US"
+LC_ALL = "en_US.utf-8"
+
+[tool.tox.env.docs-clean]
+skip_install = true
+deps = []
+allowlist_externals = ["rm"]
+commands = [["rm", "-rf", "{tox_root}/docs/stubs/", "{tox_root}/docs/_build"]]
 
 [project]
 name = "qiskit-ibm-runtime"
@@ -252,6 +290,7 @@ doc = [
     "Sphinx>=8,<9",
     "sphinxcontrib-katex==0.9.9",
     "towncrier",
+    "tox>=4.21",
 ]
 
 dev = [
