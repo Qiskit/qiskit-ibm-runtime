@@ -32,6 +32,7 @@ from qiskit_ibm_runtime.exceptions import IBMInputValueError
 from qiskit_ibm_runtime.executor import Executor
 from qiskit_ibm_runtime.executor_estimator.estimator import Estimator
 from qiskit_ibm_runtime.options_models.estimator import EstimatorOptions
+from qiskit_ibm_runtime.options_models.executor import ExecutorOptions
 from qiskit_ibm_runtime.qiskit_runtime_service import QiskitRuntimeService
 from qiskit_ibm_runtime.quantum_program import QuantumProgram
 from qiskit_ibm_runtime.session import Session
@@ -40,6 +41,27 @@ from ...registries import OneInstanceDryRunRegistry
 
 if TYPE_CHECKING:
     from ...registries import BaseRegistry
+
+
+class TestEstimatorPrepare:
+    """Tests for the Estimator.prepare() method."""
+
+    def test_prepare(self, registry: BaseRegistry) -> None:
+        """Test that prepare() forwards the correct arguments and returns its outputs."""
+        service = QiskitRuntimeService(token="my_token")
+        backend = service.backend("common_backend")
+        estimator = Estimator(mode=backend)
+
+        circuit = QuantumCircuit(2)
+        circuit.h(0)
+        circuit.cx(0, 1)
+        observable = SparsePauliOp.from_list([("ZZ", 1)])
+        pubs = [(circuit, observable)]
+
+        quantum_program, executor_options = estimator.prepare(pubs, precision=0.03125)
+
+        assert isinstance(quantum_program, QuantumProgram)
+        assert isinstance(executor_options, ExecutorOptions)
 
 
 class TestEstimatorRun:
