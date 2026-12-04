@@ -87,6 +87,9 @@ def utc_to_local_all(data: Any) -> Any:
     return data
 
 
+_HMS_TOKEN = re.compile(r"(\d+)([dhms])\s*")
+
+
 def hms_to_seconds(hms: str, msg_prefix: str = "") -> int:
     """Convert duration specified as hours minutes seconds to seconds.
 
@@ -100,29 +103,23 @@ def hms_to_seconds(hms: str, msg_prefix: str = "") -> int:
     Raises:
         IBMInputValueError: when the given hms string is in an invalid format
     """
-    parsed_time = re.findall(r"(\d+[dhms])", hms)
+    unit_seconds = {"d": 86400, "h": 3600, "m": 60, "s": 1}
+    hms = hms.strip()
+    seen_units: set[str] = set()
     total_seconds = 0
+    pos = 0
 
-    # Reject strings with anything besides whole "<int><unit>" tokens, such as "1.5h" or "1h30",
-    # instead of silently dropping the unmatched parts.
-    if not re.fullmatch(r"\s*(\d+[dhms]\s*)+", hms):
+    # Accept only whole "<int><unit>" tokens, at most one per unit, in any order.
+    while pos < len(hms):
+        match = _HMS_TOKEN.match(hms, pos)
+        if not match or match.group(2) in seen_units:
+            raise IBMInputValueError(f"{msg_prefix} Invalid input: {hms}")
+        value, unit = match.groups()
+        seen_units.add(unit)
+        total_seconds += int(value) * unit_seconds[unit]
+        pos = match.end()
+
+    if not seen_units:
         raise IBMInputValueError(f"{msg_prefix} Invalid input: {hms}")
-
-    if parsed_time:
-        for time_unit in parsed_time:
-            unit = time_unit[-1]
-            value = int(time_unit[:-1])
-            if unit == "d":
-                total_seconds += value * 86400
-            elif unit == "h":
-                total_seconds += value * 3600
-            elif unit == "m":
-                total_seconds += value * 60
-            elif unit == "s":
-                total_seconds += value
-            else:
-                raise IBMInputValueError(f"{msg_prefix} Invalid input: {unit}")
-    else:
-        raise IBMInputValueError(f"{msg_prefix} Invalid input: {parsed_time}")
 
     return total_seconds

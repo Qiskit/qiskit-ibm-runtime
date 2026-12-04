@@ -1,3 +1,4 @@
 A ``max_time`` string passed to :class:`.Session` or :class:`.Batch` that contains anything other
-than whole ``<integer><unit>`` tokens, such as ``"1.5h"`` or ``"1h30"``, now raises an
-:class:`.IBMInputValueError` instead of being silently misread (``"1.5h"`` was read as 5 hours).
+than whole ``<integer><unit>`` tokens, such as ``"1.5h"`` or ``"1h30"``, or that repeats a unit,
+such as ``"1h 2h"``, now raises an :class:`.IBMInputValueError` instead of being silently misread
+(``"1.5h"`` was read as 5 hours).
