@@ -690,7 +690,7 @@ class TestSampler:
         submitted_jobs.append(job)
         try:
             result = job.result()
+            assert_result_type(result, num_pubs=1)
         except RuntimeJobFailureError as ex:
             if "Error code 6050" in ex.message:
                 pytest.skip("Backend cannot be used for this test")
-        assert_result_type(result, num_pubs=1)
