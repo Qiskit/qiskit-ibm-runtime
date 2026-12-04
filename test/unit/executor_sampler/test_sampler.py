@@ -56,6 +56,7 @@ class TestSampler:
 
         assert isinstance(quantum_program, QuantumProgram)
         assert isinstance(executor_options, ExecutorOptions)
+        assert quantum_program._semantic_role == "sampler_v2"
 
     @pytest.mark.registry(registry_class=OneInstanceDryRunRegistry)
     def test_run_dry_run(self, registry: BaseRegistry) -> None:

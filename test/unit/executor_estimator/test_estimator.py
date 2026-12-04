@@ -62,6 +62,7 @@ class TestEstimator:
 
         assert isinstance(quantum_program, QuantumProgram)
         assert isinstance(executor_options, ExecutorOptions)
+        assert quantum_program._semantic_role == "estimator_v2"
 
     def test_run_single_pub_no_parameters(self, registry: BaseRegistry) -> None:
         """Test run with single pub without parameters."""
