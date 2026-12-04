@@ -150,8 +150,8 @@ class TestNoiseLearnerUsingOptions:
 
 
 @pytest.mark.skipif(not HAS_QNL, reason="qiskit-noise-learning is required to run this test")
-class TestNoiseLearnerPrepare:
-    """Tests for the NoiseLearnerV3.prepare() method."""
+class TestNoiseLearner:
+    """Tests for the NoiseLearnerV3 interface."""
 
     def test_prepare(self, registry: BaseRegistry) -> None:
         """Test that prepare() forwards the correct arguments and returns its outputs."""
@@ -173,11 +173,6 @@ class TestNoiseLearnerPrepare:
 
         assert isinstance(quantum_program, QuantumProgram)
         assert isinstance(executor_options, ExecutorOptions)
-
-
-@pytest.mark.skipif(not HAS_QNL, reason="qiskit-noise-learning is required to run this test")
-class TestNoiseLearnerRun:
-    """Tests for the NoiseLearnerV3.run() method."""
 
     @pytest.mark.registry(registry_class=OneInstanceDryRunRegistry)
     def test_run_dry_run(self, registry: BaseRegistry) -> None:

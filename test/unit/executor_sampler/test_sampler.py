@@ -39,8 +39,8 @@ if TYPE_CHECKING:
     from ...registries import BaseRegistry
 
 
-class TestSamplerPrepare:
-    """Tests for the Sampler.prepare() method."""
+class TestSampler:
+    """Tests for the Sampler interface."""
 
     def test_prepare(self, registry: BaseRegistry) -> None:
         """Test that prepare() forwards the correct arguments and returns its outputs."""
@@ -56,10 +56,6 @@ class TestSamplerPrepare:
 
         assert isinstance(quantum_program, QuantumProgram)
         assert isinstance(executor_options, ExecutorOptions)
-
-
-class TestSamplerSimpleCircuits:
-    """Tests for Sampler with simple (non-parametric) circuits."""
 
     @pytest.mark.registry(registry_class=OneInstanceDryRunRegistry)
     def test_run_dry_run(self, registry: BaseRegistry) -> None:
