@@ -28,7 +28,9 @@ from qiskit_ibm_runtime.batch import Batch
 from qiskit_ibm_runtime.exceptions import IBMInputValueError
 from qiskit_ibm_runtime.executor_sampler import Sampler
 from qiskit_ibm_runtime.fake_provider import FakeVigoV2
+from qiskit_ibm_runtime.options_models.executor import ExecutorOptions
 from qiskit_ibm_runtime.qiskit_runtime_service import QiskitRuntimeService
+from qiskit_ibm_runtime.quantum_program import QuantumProgram
 from qiskit_ibm_runtime.session import Session
 
 from ...registries import OneInstanceDryRunRegistry
@@ -37,8 +39,24 @@ if TYPE_CHECKING:
     from ...registries import BaseRegistry
 
 
-class TestSamplerSimpleCircuits:
-    """Tests for Sampler with simple (non-parametric) circuits."""
+class TestSampler:
+    """Tests for the Sampler interface."""
+
+    def test_prepare(self, registry: BaseRegistry) -> None:
+        """Test that prepare() forwards the correct arguments and returns its outputs."""
+        service = QiskitRuntimeService(token="my_token")
+        backend = service.backend("common_backend")
+        sampler = Sampler(mode=backend)
+
+        circuit = QuantumCircuit(1, 1)
+        circuit.h(0)
+        circuit.measure_all()
+
+        quantum_program, executor_options = sampler.prepare([circuit], shots=100)
+
+        assert isinstance(quantum_program, QuantumProgram)
+        assert isinstance(executor_options, ExecutorOptions)
+        assert quantum_program._semantic_role == "sampler_v2"
 
     @pytest.mark.registry(registry_class=OneInstanceDryRunRegistry)
     def test_run_dry_run(self, registry: BaseRegistry) -> None:

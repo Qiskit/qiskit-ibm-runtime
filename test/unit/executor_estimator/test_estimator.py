@@ -10,7 +10,7 @@
 # copyright notice, and modified files need to carry a notice indicating
 # that they have been altered from the originals.
 
-"""Unit tests for Estimator run method."""
+"""Unit tests for the Estimator."""
 
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ from qiskit_ibm_runtime.exceptions import IBMInputValueError
 from qiskit_ibm_runtime.executor import Executor
 from qiskit_ibm_runtime.executor_estimator.estimator import Estimator
 from qiskit_ibm_runtime.options_models.estimator import EstimatorOptions
+from qiskit_ibm_runtime.options_models.executor import ExecutorOptions
 from qiskit_ibm_runtime.qiskit_runtime_service import QiskitRuntimeService
 from qiskit_ibm_runtime.quantum_program import QuantumProgram
 from qiskit_ibm_runtime.session import Session
@@ -42,8 +43,26 @@ if TYPE_CHECKING:
     from ...registries import BaseRegistry
 
 
-class TestEstimatorRun:
-    """Tests for the Estimator.run() method."""
+class TestEstimator:
+    """Tests for the Estimator interface."""
+
+    def test_prepare(self, registry: BaseRegistry) -> None:
+        """Test that prepare forwards the correct arguments and returns its outputs."""
+        service = QiskitRuntimeService(token="my_token")
+        backend = service.backend("common_backend")
+        estimator = Estimator(mode=backend)
+
+        circuit = QuantumCircuit(2)
+        circuit.h(0)
+        circuit.cx(0, 1)
+        observable = SparsePauliOp.from_list([("ZZ", 1)])
+        pubs = [(circuit, observable)]
+
+        quantum_program, executor_options = estimator.prepare(pubs, precision=0.03125)
+
+        assert isinstance(quantum_program, QuantumProgram)
+        assert isinstance(executor_options, ExecutorOptions)
+        assert quantum_program._semantic_role == "estimator_v2"
 
     def test_run_single_pub_no_parameters(self, registry: BaseRegistry) -> None:
         """Test run with single pub without parameters."""
@@ -95,11 +114,11 @@ class TestEstimatorRun:
         assert quantum_program.shots == 10000
         assert job.primitive_id == "executor"
 
-    def test_run_uses_default_precision_from_options(self, registry: BaseRegistry) -> None:
+    def test_run_with_default_precision(self, registry: BaseRegistry) -> None:
         """Test that run uses default_precision from options when precision not specified."""
         service = QiskitRuntimeService(token="my_token")
         estimator = Estimator(mode=service.backend("common_backend"))
-        estimator.options.default_precision = 0.01
+        estimator.options.default_precision = 0.015625  # default value
         estimator.options.resilience_level = 0
 
         circuit = QuantumCircuit(2)
@@ -114,7 +133,8 @@ class TestEstimatorRun:
 
         # Verify shots from precision were calculated.
         quantum_program = run_spy.call_args[0][1]
-        assert quantum_program.shots == 10000
+        # precision=0.015625 -> shots = ceil(1/0.015625^2) = 4096
+        assert quantum_program.shots == 4096
 
     def test_run_precision_parameter_overrides_options(self, registry: BaseRegistry) -> None:
         """Test that precision parameter in run() overrides options.default_precision."""
@@ -181,28 +201,6 @@ class TestEstimatorRun:
         # Verify multiple items in quantum program.
         quantum_program = run_spy.call_args[0][1]
         assert len(quantum_program.items) == 2 + measure_mitigation
-
-    def test_run_with_default_precision(self, registry: BaseRegistry) -> None:
-        """Test that run uses the default precision value from options."""
-        service = QiskitRuntimeService(token="my_token")
-        estimator = Estimator(mode=service.backend("common_backend"))
-        estimator.options.resilience_level = 0
-        # default_precision is 0.015625 by default.
-
-        circuit = QuantumCircuit(2)
-        circuit.h(0)
-        observable = SparsePauliOp.from_list([("ZZ", 1)])
-
-        with patch.object(Executor, "run", autospec=True, side_effect=Executor.run) as run_spy:
-            estimator.run([(circuit, observable)])
-
-        # Verify executor.run was called.
-        run_spy.assert_called_once()
-
-        # Verify shots from default precision were calculated.
-        quantum_program = run_spy.call_args[0][1]
-        # precision=0.015625 -> shots = ceil(1/0.015625^2) = 4096
-        assert quantum_program.shots == 4096
 
     def test_run_sets_executor_options(self, registry: BaseRegistry) -> None:
         """Test that run sets executor options correctly."""

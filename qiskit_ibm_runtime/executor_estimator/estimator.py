@@ -37,6 +37,8 @@ if TYPE_CHECKING:
 
     from ..batch import Batch
     from ..fake_provider.local_runtime_job import LocalRuntimeJob
+    from ..options_models import ExecutorOptions
+    from ..quantum_program import QuantumProgram
     from ..runtime_job_v2 import RuntimeJobV2
     from ..session import Session
 
@@ -210,6 +212,39 @@ class Estimator(BaseEstimatorV2):
         """
         return finalize_estimator_options(self.options)
 
+    def prepare(
+        self,
+        pubs: Iterable[EstimatorPubLike],
+        *,
+        precision: float | None = None,
+    ) -> tuple[QuantumProgram, ExecutorOptions]:
+        """The function used to map the inputs of Estimator to the inputs of Executor.
+
+        Args:
+            pubs: An iterable of pub-like objects. For example, a list of circuits
+                and observables or tuples ``(circuit, observables, parameter_values)``.
+            precision: The target precision for expectation value estimates of each
+                estimator pub that does not specify its own precision. If ``None``,
+                the value from ``options.default_precision`` will be used.
+
+        Returns:
+            A :class:`~.QuantumProgram` suitable for execution, along with the corresponding
+                :class:`~.ExecutorOptions`.
+        """
+        # Pre-process: Convert Estimator input into a QuantumProgram
+        logger.info("Starting pre-processing")
+        quantum_program, executor_options = prepare(
+            pubs,
+            self.options,
+            precision,
+            add_tags=self._service.is_local,
+            backend=self._backend,
+        )
+
+        # Set semantic role for post-processing dispatch
+        quantum_program._semantic_role = "estimator_v2"
+        return quantum_program, executor_options
+
     def run(
         self,
         pubs: Iterable[EstimatorPubLike],
@@ -246,19 +281,7 @@ class Estimator(BaseEstimatorV2):
             IBMInputValueError: If no pubs are provided, if precision is not properly
                 specified, or if unsupported options are detected.
         """
-        # Pre-process: Convert Estimator input into a QuantumProgram
-        logger.info("Starting pre-processing")
-        quantum_program, executor_options = prepare(
-            pubs,
-            self.options,
-            precision,
-            add_tags=self._service.is_local,
-            backend=self._backend,
-        )
-
-        # Set semantic role for post-processing dispatch
-        quantum_program._semantic_role = "estimator_v2"
-
+        quantum_program, executor_options = self.prepare(pubs=pubs, precision=precision)
         executor = Executor(mode=self._mode or self._backend, options=executor_options)
 
         logger.info(
