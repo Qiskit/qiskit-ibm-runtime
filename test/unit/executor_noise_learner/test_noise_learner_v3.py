@@ -28,8 +28,10 @@ from qiskit_ibm_runtime.executor_noise_learner.noise_learner_v3 import NoiseLear
 from qiskit_ibm_runtime.fake_provider import FakeBrisbane
 from qiskit_ibm_runtime.options_models.environment import EnvironmentOptions
 from qiskit_ibm_runtime.options_models.execution import ExecutionOptions
+from qiskit_ibm_runtime.options_models.executor import ExecutorOptions
 from qiskit_ibm_runtime.options_models.noise_learner_v3 import NoiseLearnerV3Options
 from qiskit_ibm_runtime.qiskit_runtime_service import QiskitRuntimeService
+from qiskit_ibm_runtime.quantum_program import QuantumProgram
 from qiskit_ibm_runtime.session import Session
 from qiskit_ibm_runtime.utils.utils import HAS_QNL
 
@@ -148,8 +150,30 @@ class TestNoiseLearnerUsingOptions:
 
 
 @pytest.mark.skipif(not HAS_QNL, reason="qiskit-noise-learning is required to run this test")
-class TestNoiseLearnerRun:
-    """Tests for the NoiseLearnerV3.run() method."""
+class TestNoiseLearner:
+    """Tests for the NoiseLearnerV3 interface."""
+
+    def test_prepare(self, registry: BaseRegistry) -> None:
+        """Test that prepare() forwards the correct arguments and returns its outputs."""
+        service = QiskitRuntimeService(token="my_token")
+        backend = service.backend("common_backend")
+        noise_learner = NoiseLearnerV3(mode=backend)
+
+        circuit = QuantumCircuit(2)
+        circuit.h(0)
+        circuit.cx(0, 1)
+        circuit.measure_all()
+
+        pass_manager = generate_preset_pass_manager(optimization_level=0, backend=backend)
+        pass_manager.post_scheduling = generate_boxing_pass_manager()
+        boxed_circuit = pass_manager.run(circuit)
+        layers = find_unique_box_instructions(boxed_circuit.data)
+
+        quantum_program, executor_options = noise_learner.prepare(layers)
+
+        assert isinstance(quantum_program, QuantumProgram)
+        assert isinstance(executor_options, ExecutorOptions)
+        assert quantum_program._semantic_role == "noise_learner_v3"
 
     @pytest.mark.registry(registry_class=OneInstanceDryRunRegistry)
     def test_run_dry_run(self, registry: BaseRegistry) -> None:

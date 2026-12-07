@@ -20,7 +20,6 @@ from typing import TYPE_CHECKING, Any
 from ..base_primitive import get_mode_service_backend
 from ..executor import Executor
 from ..options_models.noise_learner_v3 import NoiseLearnerV3Options
-from ..quantum_program import QuantumProgram
 from .prepare import prepare
 
 if TYPE_CHECKING:
@@ -31,6 +30,8 @@ if TYPE_CHECKING:
 
     from ..batch import Batch
     from ..fake_provider.local_runtime_job import LocalRuntimeJob
+    from ..options_models import ExecutorOptions
+    from ..quantum_program import QuantumProgram
     from ..runtime_job_v2 import RuntimeJobV2
     from ..session import Session
 
@@ -107,6 +108,29 @@ class NoiseLearnerV3:
         """
         return self._mode
 
+    def prepare(
+        self, instructions: Iterable[CircuitInstruction]
+    ) -> tuple[QuantumProgram, ExecutorOptions]:
+        """The function used to map the inputs of NoiseLearnerV3 to the inputs of Executor.
+
+        Args:
+            instructions: The instructions to learn the noise of.
+
+        Returns:
+            A :class:`~.QuantumProgram` suitable for execution, along with the corresponding
+                :class:`~.ExecutorOptions`.
+        """
+        logger.info("Starting pre-processing")
+        quantum_program, executor_options = prepare(
+            instructions=instructions,
+            options=self.options,
+            backend=self._backend,
+        )
+
+        # Set semantic role for post-processing dispatch
+        quantum_program._semantic_role = "noise_learner_v3"
+        return quantum_program, executor_options
+
     def run(
         self, instructions: Iterable[CircuitInstruction], dry_run: bool = False
     ) -> RuntimeJobV2 | LocalRuntimeJob:
@@ -124,17 +148,7 @@ class NoiseLearnerV3:
         Returns:
             The submitted job.
         """
-        logger.info("Starting pre-processing")
-        quantum_program, executor_options = prepare(
-            instructions=instructions,
-            options=self.options,
-            backend=self._backend,
-        )
-
-        # Set semantic role for post-processing dispatch
-        quantum_program = QuantumProgram.from_(quantum_program)
-        quantum_program._semantic_role = "noise_learner_v3"
-
+        quantum_program, executor_options = self.prepare(instructions=instructions)
         executor = Executor(mode=self._mode or self._backend, options=executor_options)
 
         logger.info(
