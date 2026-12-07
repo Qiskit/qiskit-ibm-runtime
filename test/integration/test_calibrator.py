@@ -39,6 +39,7 @@ class TestCalibrator:
         options.pop("max_execution_time")
         with Session(backend=backend) as session:
             calibrator = Calibrator(session, options=options)
+            calibrator.options.experimental = {"foo": "bar"}
             job = calibrator.run()
             submitted_jobs.append(job)
             result = job.result()
@@ -46,6 +47,7 @@ class TestCalibrator:
         inputs = job.inputs
         assert inputs["schema_version"] == "v0.1"
         assert isinstance(inputs["options"], CalibratorOptions)
+        assert inputs["options"].experimental == calibrator.options.experimental
 
         assert isinstance(result, CalibratorResult)
         assert result.start < result.stop
