@@ -60,7 +60,7 @@ def noise_learner_v3_inputs_to_0_3(
         instructions=QpyModelV13ToV17.from_quantum_circuit(
             circuit, qpy_version=get_qpy_version(17)
         ),
-        options=schema_options,  # type: ignore[call-overload]
+        options=schema_options,
     )
 
 
