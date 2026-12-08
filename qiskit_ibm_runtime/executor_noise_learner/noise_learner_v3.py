@@ -47,6 +47,20 @@ class NoiseLearnerV3:
     ISA operations. The result of a noise learner job contains a list of
     :class:`.NoiseLearnerV3Result` objects, one for each given instruction.
 
+    .. note::
+        This class is a client-side implementation of ``NoiseLearnerV3``. It builds the
+        noise-learning experiments locally and runs them through the
+        :class:`~qiskit_ibm_runtime.executor.Executor` primitive. In contrast, the top-level
+        :class:`qiskit_ibm_runtime.NoiseLearnerV3` runs the learning protocol as a server-side
+        program.
+
+        This class requires the ``qiskit-noise-learning`` package, which is an optional
+        dependency of ``qiskit-ibm-runtime``. Install it separately, for example with
+        ``pip install "qiskit-ibm-runtime[noise-learning]"``.
+
+        Because ``qiskit-noise-learning`` is still experimental, this class is also experimental,
+        and its interface and behavior might change without the usual deprecation period.
+
     Args:
         mode: The execution mode used to make the primitive query. It can be:
 

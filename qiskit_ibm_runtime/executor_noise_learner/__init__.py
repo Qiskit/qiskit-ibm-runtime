@@ -20,6 +20,14 @@ Client-side Noise Learner (:mod:`qiskit_ibm_runtime.executor_noise_learner`)
 The tools to characterize the noise processes affecting the instructions in noisy
 quantum circuits.
 
+.. note::
+
+    This module provides an experimental, client-side implementation of ``NoiseLearnerV3``;
+    the top-level :class:`qiskit_ibm_runtime.NoiseLearnerV3` is server-side. It requires the
+    optional ``qiskit-noise-learning`` package
+    (``pip install "qiskit-ibm-runtime[noise-learning]"``), and its interface might change
+    without the usual deprecation period.
+
 Classes
 =======
 .. autosummary::
