@@ -249,9 +249,9 @@ def convert_to_target(
                 continue
             qubit_properties.append(
                 QubitProperties(
-                    t1=prop_dict.get("T1", (None, None))[0],  # type: ignore[arg-type, union-attr]
-                    t2=prop_dict.get("T2", (None, None))[0],  # type: ignore[arg-type, union-attr]
-                    frequency=prop_dict.get(  # type: ignore[arg-type, union-attr]
+                    t1=prop_dict.get("T1", (None, None))[0],  # type: ignore[union-attr]
+                    t2=prop_dict.get("T2", (None, None))[0],  # type: ignore[union-attr]
+                    frequency=prop_dict.get(  # type: ignore[union-attr]
                         "frequency", (None, None)
                     )[0],
                 )
@@ -260,7 +260,7 @@ def convert_to_target(
 
         for name in all_instructions:
             try:
-                for qubits, param_dict in properties.gate_property(name).items():  # type: ignore[arg-type, union-attr]
+                for qubits, param_dict in properties.gate_property(name).items():  # type: ignore[union-attr]
                     if filter_faulty and (
                         set.intersection(faulty_qubits, qubits)
                         or not properties.is_gate_operational(name, qubits)  # type: ignore[arg-type]
