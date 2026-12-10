@@ -20,6 +20,9 @@ from dateutil import parser, tz
 
 from ..exceptions import IBMInputValueError
 
+HMS_TOKEN = re.compile(r"(\d+)([dhms])\s*")
+UNIT_SECONDS = {"d": 86400, "h": 3600, "m": 60, "s": 1}
+
 
 def utc_to_local(utc_dt: datetime | str) -> datetime:
     """Convert a UTC ``datetime`` object or string to a local timezone ``datetime``.
@@ -87,9 +90,6 @@ def utc_to_local_all(data: Any) -> Any:
     return data
 
 
-_HMS_TOKEN = re.compile(r"(\d+)([dhms])\s*")
-
-
 def hms_to_seconds(hms: str, msg_prefix: str = "") -> int:
     """Convert duration specified as hours minutes seconds to seconds.
 
@@ -103,7 +103,6 @@ def hms_to_seconds(hms: str, msg_prefix: str = "") -> int:
     Raises:
         IBMInputValueError: when the given hms string is in an invalid format
     """
-    unit_seconds = {"d": 86400, "h": 3600, "m": 60, "s": 1}
     hms = hms.strip()
     seen_units: set[str] = set()
     total_seconds = 0
@@ -111,12 +110,12 @@ def hms_to_seconds(hms: str, msg_prefix: str = "") -> int:
 
     # Accept only whole "<int><unit>" tokens, at most one per unit, in any order.
     while pos < len(hms):
-        match = _HMS_TOKEN.match(hms, pos)
+        match = HMS_TOKEN.match(hms, pos)
         if not match or match.group(2) in seen_units:
             raise IBMInputValueError(f"{msg_prefix} Invalid input: {hms}")
         value, unit = match.groups()
         seen_units.add(unit)
-        total_seconds += int(value) * unit_seconds[unit]
+        total_seconds += int(value) * UNIT_SECONDS[unit]
         pos = match.end()
 
     if not seen_units:
