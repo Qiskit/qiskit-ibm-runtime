@@ -1,0 +1,5 @@
+:meth:`.Session.from_id` now loads the backend from the instance that has the session. Before,
+when more than one instance had the session's backend, the backend could come from another
+instance, so :meth:`.Session.usage`, :meth:`.Session.details` and jobs run in the session were
+sent to an instance that does not have it and failed with a 404 error. This also applies to
+``Batch.from_id``.
