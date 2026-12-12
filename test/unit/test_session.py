@@ -223,3 +223,17 @@ class TestSession:
             details = session.details()
 
         assert "usage" in details.keys()
+
+    def test_session_from_id_not_found_keeps_active_instance(self, registry: BaseRegistry) -> None:
+        """Test that looking up a missing session does not change the active instance."""
+        crn_a = registry.instances["a"].crn
+        service = QiskitRuntimeService(token="my_token")
+
+        # Make "a" the active instance, so the search also tries instance "b".
+        service.jobs(instance=crn_a)
+        assert service.active_instance() == crn_a
+
+        with pytest.raises(IBMInputValueError, match="Session not found"):
+            Session.from_id(session_id="missing", service=service)
+
+        assert service.active_instance() == crn_a

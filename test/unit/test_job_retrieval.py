@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from qiskit_ibm_runtime.exceptions import RuntimeJobNotFound
 from qiskit_ibm_runtime.ibm_backend import IBMBackend, IBMRetiredBackend
 from qiskit_ibm_runtime.qiskit_runtime_service import QiskitRuntimeService
 
@@ -283,6 +284,23 @@ class TestRetrieveJobs:
         # Retrieve a job from instance "a" when active instance is "b".
         job = service.job("my_job")
         assert job.backend() is not None
+
+    def test_job_not_found_keeps_active_instance(self, registry: BaseRegistry) -> None:
+        """Test that looking up a missing job does not change the active instance."""
+        registry.add_job(Job("my_job", "common_backend"), "a")
+        crn_a = registry.instances["a"].crn
+        service = QiskitRuntimeService(token="my_token")
+
+        # Make "a" the active instance, so the search also tries instance "b".
+        assert len(service.jobs(instance=crn_a)) == 1
+        active = service.active_instance()
+        assert active == crn_a
+
+        with pytest.raises(RuntimeJobNotFound):
+            service.job("missing_job")
+
+        assert service.active_instance() == active
+        assert len(service.jobs()) == 1
 
     @pytest.mark.registry(registry_class=OneInstanceNoBackendsRegistry)
     def test_jobs_from_mock_devices(self, registry: OneInstanceNoBackendsRegistry) -> None:

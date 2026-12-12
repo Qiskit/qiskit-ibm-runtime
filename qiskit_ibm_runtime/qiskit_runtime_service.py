@@ -1191,14 +1191,16 @@ class QiskitRuntimeService:
             if ex.status_code != 404:
                 raise IBMRuntimeError(f"Failed to retrieve job: {ex}") from None
             response = None
+            active_instance = self._active_api_client._instance
             for instance, client in self._api_clients.items():
-                if instance is not None and instance != self._active_api_client._instance:
+                if instance is not None and instance != active_instance:
                     try:
-                        self._active_api_client = client
-                        response = self._active_api_client.job_get(job_id, exclude_params=True)
-                        break
+                        response = client.job_get(job_id, exclude_params=True)
                     except RequestsApiError:
                         continue
+                    # Switch to the instance only once it has the job.
+                    self._active_api_client = client
+                    break
             if response is not None:
                 return self._decode_job(response)
             raise RuntimeJobNotFound(f"Job not found: {job_id}") from None

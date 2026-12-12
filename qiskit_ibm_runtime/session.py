@@ -408,11 +408,12 @@ class Session:
                 for instance, client in service._get_api_clients().items():
                     if client != current_client and instance is not None:
                         try:
-                            service._active_api_client = client
                             response = client.session_details(session_id)
-                            break
                         except RequestsApiError as _:
                             continue
+                        # Switch to the instance only once it has the session.
+                        service._active_api_client = client
+                        break
                 if response is None:
                     raise IBMInputValueError(f"Session not found: {ex.message}") from None
 
