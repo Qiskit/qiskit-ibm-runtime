@@ -69,8 +69,8 @@ class AccountManager:
         filename = os.path.expanduser(filename)
 
         config = Account.create_account(
-            channel=channel,  # type: ignore[arg-type]
-            token=token,  # type: ignore[arg-type]
+            channel=channel,
+            token=token,
             url=url,
             instance=instance,
             proxies=proxies,
