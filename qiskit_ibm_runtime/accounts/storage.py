@@ -96,9 +96,14 @@ def _ensure_file_exists(filename: str, initial_content: str = "{}") -> None:
     if not os.path.isfile(filename):
         logger.debug("Create empty configuration file at %s", filename)
 
-        # create parent directories
-        os.makedirs(os.path.dirname(filename), exist_ok=True)
+        # create parent directories, accessible only by the current user
+        os.makedirs(os.path.dirname(filename), mode=0o700, exist_ok=True)
 
         # initialize file
-        with open(filename, mode="w", encoding="utf-8") as json_file:
+        with open(
+            filename,
+            mode="w",
+            encoding="utf-8",
+            opener=lambda path, flags: os.open(path, flags, 0o600),
+        ) as json_file:
             json_file.write(initial_content)

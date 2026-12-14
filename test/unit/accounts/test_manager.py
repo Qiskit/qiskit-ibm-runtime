@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import os
+import stat
 import uuid
 from typing import TYPE_CHECKING, Any
 
@@ -298,6 +299,18 @@ class TestAccountManager:
             channel="ibm_quantum_platform", filename=user_filename, name=account_name
         )
         assert account.token == dummy_token
+
+    def test_created_paths_are_restricted_to_owner(self, tmp_path: Path) -> None:
+        """Test the permissions of new configuration files."""
+        directory = tmp_path / "qiskit"
+        filename = directory / "account.json"
+
+        AccountManager.save(
+            channel="ibm_quantum_platform", filename=str(filename), token="dummy_token"
+        )
+
+        assert stat.S_IMODE(directory.stat().st_mode) == 0o700
+        assert stat.S_IMODE(filename.stat().st_mode) == 0o600
 
     @temporary_account_config_file()
     def test_default_env_channel(self, registry: BaseRegistry) -> None:

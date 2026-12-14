@@ -1,0 +1,4 @@
+When creating a new account configuration file (``~/.qiskit/qiskit-ibm.json``) via
+:meth:`.QiskitRuntimeService.save_account`, on POSIX systems it is now created with permissions
+that restrict it to the user that created it. The permissions are only set when the file or
+the directory is created, with the permissions of existing files not being changed.
