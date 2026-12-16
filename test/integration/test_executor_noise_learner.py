@@ -70,7 +70,12 @@ class TestNoiseLearnerV3:
         job = learner.run(instructions)
         submitted_jobs.append(job)
 
-        result = job.result()
+        try:
+            result = job.result()
+        except ValueError as ex:
+            if "SPAM fidelities must be positive" in str(ex):
+                pytest.skip(f"Hardware returned a non-positive SPAM fidelity: {ex}")
+            raise
         assert isinstance(result, NoiseLearnerV3Results)
         assert all(isinstance(datum, NoiseLearnerV3Result) for datum in result.data)
 
