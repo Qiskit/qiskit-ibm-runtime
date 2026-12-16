@@ -303,15 +303,12 @@ class BlockBasePadder(TransformationPass):
             duration = 0
         elif self._target:
             props_dict = self._target.get(node.name)
-            if not props_dict:
-                duration = None
-            props = props_dict.get(tuple(indices))
-            if not props:
-                duration = None
-            if self._target.dt is None:
-                duration = props.duration
-            else:
-                duration = self._target.seconds_to_dt(props.duration)
+            props = props_dict.get(tuple(indices)) if props_dict else None
+            if props and props.duration is not None:
+                if self._target.dt is None:
+                    duration = props.duration
+                else:
+                    duration = self._target.seconds_to_dt(props.duration)
 
         if isinstance(duration, ParameterExpression):
             raise TranspilerError(
