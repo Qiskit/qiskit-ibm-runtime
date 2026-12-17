@@ -63,7 +63,8 @@ class IBMBackend(Backend):
         is_operational = status.operational
         jobs_in_queue = status.pending_jobs
 
-    Here is list of attributes available on the ``IBMBackend`` class:
+    Here is list of attributes available on the ``IBMBackend`` class. Please note some
+    some of the attributes might not be available in all backends::
 
         * name: backend name.
         * backend_version: backend version in the form X.Y.Z.
@@ -89,7 +90,6 @@ class IBMBackend(Backend):
         * n_uchannels: Number of u-channels.
         * u_channel_lo: U-channel relationship on device los.
         * meas_levels: Supported measurement levels.
-        * qubit_lo_range: Qubit lo ranges for each qubit with form (min, max) in GHz.
         * meas_lo_range: Measurement lo ranges for each qubit with form (min, max) in GHz.
         * dt: Qubit drive channel timestep in nanoseconds.
         * dtm: Measurement drive channel timestep in nanoseconds.

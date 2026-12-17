@@ -428,6 +428,9 @@ class BackendProperties:
     def frequency(self, qubit: int) -> float:
         """Return the frequency of the given qubit.
 
+        .. note::
+            This property might not be available in all backends.
+
         Args:
             qubit: Qubit for which to return frequency of.
 
