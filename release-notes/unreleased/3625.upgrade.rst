@@ -1,1 +1,0 @@
-Updated the samplomatic dependency constraint lower bound to `0.22.0`.
