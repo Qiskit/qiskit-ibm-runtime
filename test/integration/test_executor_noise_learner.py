@@ -36,6 +36,7 @@ if TYPE_CHECKING:
 class TestNoiseLearnerV3:
     """Test client-side NLV3."""
 
+    @pytest.mark.skip(reason="Flaky as backend intermittently returns non-positive SPAM fidelity")
     def test_noise_learner_v3(
         self, dependencies: Dependencies, options: dict, submitted_jobs: list[RuntimeJobV2]
     ) -> None:
