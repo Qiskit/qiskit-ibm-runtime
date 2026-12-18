@@ -116,11 +116,18 @@ class BlockBasePadder(TransformationPass):
             TranspilerError: When a particular node is not scheduled, likely some transform pass
                 is inserted before this node is called.
         """
-        if not self._schedule_idle_qubits:
-            self._idle_qubits = {wire for wire in dag.idle_wires() if isinstance(wire, Qubit)}
         self._pre_runhook(dag)
 
         self._init_run(dag)
+
+        if not self._schedule_idle_qubits:
+            idle_qubits = {wire for wire in dag.idle_wires() if isinstance(wire, Qubit)}
+            if self._node_block_dags:
+                wire_map = {q: q for q in dag.qubits}
+                idle_qubits -= self._collect_active_block_qubits(dag, wire_map)
+            self._idle_qubits = idle_qubits
+        else:
+            self._idle_qubits = set()
 
         # Trivial wire map at the top-level
         wire_map = {wire: wire for wire in dag.wires}
@@ -385,12 +392,16 @@ class BlockBasePadder(TransformationPass):
         prev_node = self._prev_node
         self._prev_node = None
         prev_wire_map, self._wire_map = self._wire_map, wire_map
+        prev_idle_after = self._idle_after
+        prev_current_block_idx = self._current_block_idx
 
         prev_block_dag = self._block_dag
         self._block_dag = new_block_dag = self._empty_dag_like(
             block, pad_wires, wire_map=wire_map, ignore_idle=ignore_idle
         )
 
+        self._idle_after = dict.fromkeys(new_block_dag.qubits, 0)
+        self._current_block_idx = 0
         self._block_duration = 0
         self._conditional_block = False
 
@@ -420,13 +431,15 @@ class BlockBasePadder(TransformationPass):
         # Edge-case: Add a barrier if the final node is a fast-path
         if self._prev_node in self._fast_path_nodes:
             self._add_block_terminating_barrier(
-                prev_block_duration, prev_block_idx, self._prev_node, force=True
+                prev_block_idx, prev_block_duration, self._prev_node, force=True
             )
 
         # Pop the previous block dag off the stack restoring it
         self._block_dag = prev_block_dag
         self._prev_node = prev_node
         self._wire_map = prev_wire_map
+        self._idle_after = prev_idle_after
+        self._current_block_idx = prev_current_block_idx
 
         return new_block_dag
 
@@ -506,8 +519,8 @@ class BlockBasePadder(TransformationPass):
         # We resolve this here by extracting the cached dag blocks that were
         # stored by the scheduling pass.
         new_node_block_dags = []
-        for block_idx, _ in enumerate(node.op.blocks):
-            block_dag = self._node_block_dags[node][block_idx]
+        for branch_idx, _ in enumerate(node.op.blocks):
+            block_dag = self._node_block_dags[node][branch_idx]
             inner_wire_map = {
                 inner: outer
                 for outer, inner in zip(
@@ -672,6 +685,35 @@ class BlockBasePadder(TransformationPass):
         new_node = self._block_dag.apply_operation_back(oper, qubits, clbits)
         self.property_set["node_start_time"][new_node] = (block_idx, t_start)
         return new_node
+
+    def _collect_active_block_qubits(
+        self, dag: DAGCircuit, wire_map: dict[Qubit, Qubit]
+    ) -> set[Qubit]:
+        """Collect top-level qubits that are non-idle inside control-flow block DAGs."""
+        active_qubits: set[Qubit] = set()
+        if not self._node_block_dags:
+            return active_qubits
+
+        for node in dag.op_nodes():
+            if not isinstance(node.op, ControlFlowOp):
+                continue
+            for block_dag in self._node_block_dags.get(node, ()):
+                inner_wire_map = {
+                    inner: wire_map[outer]
+                    for outer, inner in zip(node.qargs, block_dag.qubits)
+                    if outer in wire_map
+                }
+                idle_in_block = set(block_dag.idle_wires())
+                for inner_qubit in block_dag.qubits:
+                    if inner_qubit not in idle_in_block:
+                        mapped = inner_wire_map.get(inner_qubit)
+                        if mapped is not None:
+                            active_qubits.add(mapped)
+                        elif inner_qubit in wire_map:
+                            active_qubits.add(wire_map[inner_qubit])
+                active_qubits |= self._collect_active_block_qubits(block_dag, inner_wire_map)
+
+        return active_qubits
 
     def _map_wires(self, wires: Iterable[Bit]) -> list[Bit]:
         """Map the wires from the current block to the top-level block's wires.
