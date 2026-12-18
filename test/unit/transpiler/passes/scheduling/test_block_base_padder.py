@@ -19,9 +19,7 @@ from qiskit.converters import circuit_to_dag
 from qiskit.transpiler import InstructionProperties, Target
 from qiskit.transpiler.exceptions import TranspilerError
 
-from qiskit_ibm_runtime.transpiler.passes.scheduling.block_base_padder import (
-    BlockBasePadder,
-)
+from qiskit_ibm_runtime.transpiler.passes.scheduling.block_base_padder import BlockBasePadder
 
 
 def _setup_padder(target: Target, circuit: QuantumCircuit):
