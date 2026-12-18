@@ -12,6 +12,10 @@
 
 """Tests for BlockBasePadder duration lookup."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pytest
 from qiskit.circuit import QuantumCircuit
 from qiskit.circuit.library import XGate
@@ -21,8 +25,11 @@ from qiskit.transpiler.exceptions import TranspilerError
 
 from qiskit_ibm_runtime.transpiler.passes.scheduling.block_base_padder import BlockBasePadder
 
+if TYPE_CHECKING:
+    from qiskit.dagcircuit import DAGOpNode
 
-def _setup_padder(target: Target, circuit: QuantumCircuit):
+
+def _setup_padder(target: Target, circuit: QuantumCircuit) -> tuple[BlockBasePadder, DAGOpNode]:
     padder = BlockBasePadder(target=target)
     dag = circuit_to_dag(circuit)
     padder._bit_indices = {q: i for i, q in enumerate(dag.qubits)}
@@ -30,7 +37,7 @@ def _setup_padder(target: Target, circuit: QuantumCircuit):
     return padder, dag.op_nodes()[0]
 
 
-def test_get_node_duration_missing_instruction_raises_transpiler_error():
+def test_get_node_duration_missing_instruction_raises_transpiler_error() -> None:
     """Raise TranspilerError instead of AttributeError when instruction is absent from target."""
     target = Target(num_qubits=2)
     target.add_instruction(XGate(), {(0,): InstructionProperties(duration=1e-7)})
@@ -43,7 +50,7 @@ def test_get_node_duration_missing_instruction_raises_transpiler_error():
         padder._get_node_duration(node)
 
 
-def test_get_node_duration_missing_qubit_raises_transpiler_error():
+def test_get_node_duration_missing_qubit_raises_transpiler_error() -> None:
     """Raise TranspilerError instead of AttributeError when qubit properties are absent."""
     target = Target(num_qubits=2)
     target.add_instruction(XGate(), {(0,): InstructionProperties(duration=1e-7)})
@@ -56,7 +63,7 @@ def test_get_node_duration_missing_qubit_raises_transpiler_error():
         padder._get_node_duration(node)
 
 
-def test_get_node_duration_none_duration_raises_transpiler_error():
+def test_get_node_duration_none_duration_raises_transpiler_error() -> None:
     """Raise TranspilerError when InstructionProperties has duration=None."""
     target = Target(num_qubits=2, dt=1e-9)
     target.add_instruction(XGate(), {(0,): InstructionProperties(duration=None)})
@@ -69,7 +76,7 @@ def test_get_node_duration_none_duration_raises_transpiler_error():
         padder._get_node_duration(node)
 
 
-def test_get_node_duration_valid_target_returns_duration():
+def test_get_node_duration_valid_target_returns_duration() -> None:
     """Return duration directly when dt is None and convert to dt when dt is set."""
     target_no_dt = Target(num_qubits=1)
     target_no_dt.add_instruction(XGate(), {(0,): InstructionProperties(duration=42)})
