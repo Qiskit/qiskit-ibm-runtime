@@ -9,7 +9,7 @@ Upgrade Notes
   :meth:`.QiskitRuntimeService.save_account`, on POSIX systems it is now created with permissions
   that restrict it to the user that created it. The permissions are only set when the file or
   the directory is created, and the permissions of existing files are not changed. (`3617 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3617>`__)
-- Updated the Samplomatic dependency constraint lower bound to `0.22.0`. (`3625 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3625>`__)
+- Updated the Samplomatic dependency constraint lower bound to ``0.22.0``. (`3625 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3625>`__)
 
 
 New Features
@@ -60,7 +60,7 @@ Bug Fixes
   check for the range ``[0, pi/2]`` and only failed later during execution. Non-finite parameter
   values bound to a parameterized ``rzz`` angle now also raise an :class:`.IBMInputValueError`
   with a descriptive message, instead of a ``ValueError``. (`3425 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3425>`__)
-- Updated the `qiskit-mitigation` dependency constraint to `==0.1.1`` to ensure stability and prevent breaking changes. (`3499 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3499>`__)
+- Updated the `qiskit-mitigation` dependency constraint to ``==0.1.1`` to ensure stability and prevent breaking changes. (`3499 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3499>`__)
 - Fixed a pagination issue in :meth:`.QiskitRuntimeService.jobs` that caused the method to fail
   to return when the ``skip`` argument was higher than the number of jobs requested, or when the
   number of jobs requested decreased during its invocation at the pagination limits. (`3582 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3582>`__)
