@@ -8,8 +8,8 @@ Upgrade Notes
 - When creating a new account configuration file (``~/.qiskit/qiskit-ibm.json``) via
   :meth:`.QiskitRuntimeService.save_account`, on POSIX systems it is now created with permissions
   that restrict it to the user that created it. The permissions are only set when the file or
-  the directory is created, with the permissions of existing files not being changed. (`3617 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3617>`__)
-- Updated the samplomatic dependency constraint lower bound to `0.22.0`. (`3625 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3625>`__)
+  the directory is created, and the permissions of existing files are not changed. (`3617 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3617>`__)
+- Updated the Samplomatic dependency constraint lower bound to `0.22.0`. (`3625 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3625>`__)
 
 
 New Features
@@ -50,7 +50,7 @@ New Features
   It returns ``None`` when no ``calibration_id`` was specified for the job. (`2714 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/2714>`__)
 - Two new fake backends, ``FakeChicago`` and ``FakePhoenix``, have been added. These are
   120-qubit Nighthawk devices. (`3561 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3561>`__)
-- Added a `prepare` method to the client-side :class:`~qiskit_ibm_runtime.Estimator`, :class:`~qiskit_ibm_runtime.Sampler`, and :class:`~qiskit_ibm_runtime.executor_noise_learner.NoiseLearnerV3` enabling users to inspect the :class:`~qiskit_ibm_runtime.QuantumProgram` and :class:`~qiskit_ibm_runtime.options_models.executor.ExecutorOptions` generated when calling `run`. (`3606 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3606>`__)
+- Added a `prepare` method to the client-side :class:`~qiskit_ibm_runtime.Estimator`, :class:`~qiskit_ibm_runtime.Sampler`, and :class:`~qiskit_ibm_runtime.executor_noise_learner.NoiseLearnerV3`, enabling users to inspect the :class:`~qiskit_ibm_runtime.QuantumProgram` and :class:`~qiskit_ibm_runtime.options_models.executor.ExecutorOptions` generated when calling `run`. (`3606 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3606>`__)
 
 
 Bug Fixes
@@ -60,10 +60,10 @@ Bug Fixes
   check for the range ``[0, pi/2]`` and only failed later during execution. Non-finite parameter
   values bound to a parameterized ``rzz`` angle now also raise an :class:`.IBMInputValueError`
   with a descriptive message, instead of a ``ValueError``. (`3425 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3425>`__)
-- Updated the qiskit-mitigation dependency constraint to `==0.1.1`` to ensure stability and prevent breaking changes. (`3499 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3499>`__)
-- Fixed a pagination issue in :meth:`.QiskitRuntimeService.jobs` that caused the method not be able
-  to return when the ``skip`` argument was higher than the amount of jobs requested, or when the
-  amount of jobs requested decreased during its invocation at the pagination limits. (`3582 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3582>`__)
+- Updated the `qiskit-mitigation` dependency constraint to `==0.1.1`` to ensure stability and prevent breaking changes. (`3499 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3499>`__)
+- Fixed a pagination issue in :meth:`.QiskitRuntimeService.jobs` that caused the method to fail
+  to return when the ``skip`` argument was higher than the number of jobs requested, or when the
+  number of jobs requested decreased during its invocation at the pagination limits. (`3582 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3582>`__)
 - A ``max_time`` string passed to :class:`.Session` or :class:`.Batch` that contains anything other
   than whole ``<integer><unit>`` tokens, such as ``"1.5h"`` or ``"1h30"``, or that repeats a unit,
   such as ``"1h 2h"``, now raises an :class:`.IBMInputValueError` instead of being silently misread
