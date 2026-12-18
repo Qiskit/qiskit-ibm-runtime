@@ -1,0 +1,70 @@
+0.53.0 (2026-12-18)
+===================
+
+Upgrade Notes
+-------------
+
+- Support for Python 3.10 has been removed, as it has reached end of life. (`3599 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3599>`__)
+- When creating a new account configuration file (``~/.qiskit/qiskit-ibm.json``) via
+  :meth:`.QiskitRuntimeService.save_account`, on POSIX systems it is now created with permissions
+  that restrict it to the user that created it. The permissions are only set when the file or
+  the directory is created, and the permissions of existing files are not changed. (`3617 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3617>`__)
+- Updated the Samplomatic dependency constraint lower bound to ``0.22.0``. (`3625 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3625>`__)
+
+
+New Features
+------------
+
+- Fake backends can now run circuits containing the mid-circuit instructions they advertise,
+  :class:`.MidCircuitMeasure` (``measure_2``) and :class:`.MidCircuitReset` (``reset_2``).
+  Previously, running such circuits in local testing mode failed with
+  ``AerError: unknown instruction: measure_2``. This applies to the ``run()`` method of fake
+  backends, as well as to the legacy and the client-side primitives in local testing mode.
+
+  .. code-block:: python
+
+      from qiskit import QuantumCircuit
+      from qiskit_ibm_runtime.circuit import MidCircuitMeasure
+      from qiskit_ibm_runtime.executor_sampler import Sampler
+      from qiskit_ibm_runtime.fake_provider import FakeBoston
+
+      circuit = QuantumCircuit(2, 2)
+      circuit.x(0)
+      circuit.append(MidCircuitMeasure(), [0], [0])
+      with circuit.if_test((circuit.clbits[0], 1)):
+          circuit.x(1)
+      circuit.measure(1, 1)
+
+      sampler = Sampler(FakeBoston())
+      result = sampler.run([circuit]).result()
+
+  These instructions are simulated as a standard :class:`~qiskit.circuit.Measure` and
+  :class:`~qiskit.circuit.Reset`. As a result, the simulation uses the error rates and durations
+  of ``measure`` and ``reset`` from the fake backend's noise model, rather than those of
+  ``measure_2`` and ``reset_2``, so fake backends cannot be used to compare the noise of
+  ``measure`` and ``measure_2``. Readout errors are defined per qubit and apply to all
+  measurements. (`2500 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/2500>`__)
+- The :class:`.RuntimeJobV2` class now exposes the ``calibration_id`` property
+  specified for a job. The property is available on jobs returned by
+  :meth:`.QiskitRuntimeService.job` and :meth:`.QiskitRuntimeService.jobs`.
+  It returns ``None`` when no ``calibration_id`` was specified for the job. (`2714 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/2714>`__)
+- Two new fake backends, ``FakeChicago`` and ``FakePhoenix``, have been added. These are
+  120-qubit Nighthawk devices. (`3561 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3561>`__)
+- Added a `prepare` method to the client-side :class:`~qiskit_ibm_runtime.Estimator`, :class:`~qiskit_ibm_runtime.Sampler`, and :class:`~qiskit_ibm_runtime.executor_noise_learner.NoiseLearnerV3`, enabling users to inspect the :class:`~qiskit_ibm_runtime.QuantumProgram` and :class:`~qiskit_ibm_runtime.options_models.executor.ExecutorOptions` generated when calling `run`. (`3606 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3606>`__)
+
+
+Bug Fixes
+---------
+
+- The validation of ``rzz`` gate angles now rejects ``nan`` values, which previously passed the
+  check for the range ``[0, pi/2]`` and only failed later during execution. Non-finite parameter
+  values bound to a parameterized ``rzz`` angle now also raise an :class:`.IBMInputValueError`
+  with a descriptive message, instead of a ``ValueError``. (`3425 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3425>`__)
+- Updated the `qiskit-mitigation` dependency constraint to ``==0.1.1`` to ensure stability and prevent breaking changes. (`3499 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3499>`__)
+- Fixed a pagination issue in :meth:`.QiskitRuntimeService.jobs` that caused the method to fail
+  to return when the ``skip`` argument was higher than the number of jobs requested, or when the
+  number of jobs requested decreased during its invocation at the pagination limits. (`3582 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3582>`__)
+- A ``max_time`` string passed to :class:`.Session` or :class:`.Batch` that contains anything other
+  than whole ``<integer><unit>`` tokens, such as ``"1.5h"`` or ``"1h30"``, or that repeats a unit,
+  such as ``"1h 2h"``, now raises an :class:`.IBMInputValueError` instead of being silently misread
+  (``"1.5h"`` was read as 5 hours). (`3604 <https://github.com/Qiskit/qiskit-ibm-runtime/pull/3604>`__)
