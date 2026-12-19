@@ -1,0 +1,4 @@
+:meth:`.QiskitRuntimeService.job` and :meth:`.Session.from_id` no longer change the service's
+active instance when the job or session is not found in any instance. Previously the active
+instance was left on the last instance searched, so later calls such as
+:meth:`.QiskitRuntimeService.jobs` silently used a different instance.
