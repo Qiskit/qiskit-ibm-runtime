@@ -124,6 +124,18 @@ class TestSession:
         session._run(program_id="foo", inputs={})
         assert session.session_id == session_id
 
+    def test_session_from_id_uses_session_instance(self, registry: BaseRegistry) -> None:
+        """Test that a session from another instance is bound to that instance."""
+        session_id = "123"
+        registry.add_session(RegistrySession(session_id, "common_backend"), "b")
+        service = QiskitRuntimeService(token="my_token")
+
+        session = Session.from_id(session_id=session_id, service=service)
+        assert session.backend() == "common_backend"
+        assert session._instance == registry.instances["b"].crn
+        assert session.usage() == 2
+        session._run(program_id="foo", inputs={})
+
     def test_correct_execution_mode(self, registry: BaseRegistry) -> None:
         """Test that the execution mode is correctly set."""
         service = QiskitRuntimeService(token="my_token")
