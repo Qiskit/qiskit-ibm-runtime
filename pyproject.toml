@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools >= 66.1.0", "setuptools_scm[toml]>=8.1.0"]
+requires = ["setuptools>=77.0.1", "setuptools_scm[toml]>=8.1.0"]
 build-backend = "setuptools.build_meta"
 
 [tool.towncrier]
@@ -204,10 +204,10 @@ dynamic = ["version"]
 description = "IBM Quantum client for IBM Quantum Compute (formerly Qiskit Runtime)."
 readme = { file = "README.md", content-type = "text/markdown" }
 authors = [{ name = "Qiskit Development Team", email = "qiskit@us.ibm.com" }]
-license = { text = "Apache 2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE.txt"]
 classifiers = [
     "Environment :: Console",
-    "License :: OSI Approved :: Apache Software License",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Operating System :: Microsoft :: Windows",
