@@ -33,8 +33,14 @@ from .exceptions import RequestsApiError
 from .utils import filter_data
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from types import TracebackType
+    from typing import Self
+
     from requests import Response
     from requests.auth import AuthBase
+    from urllib3.connectionpool import ConnectionPool
+    from urllib3.response import BaseHTTPResponse
 
 STATUS_FORCELIST = (
     500,  # General server error
@@ -110,18 +116,20 @@ class PostForcelistRetry(Retry):
     the IBM Quantum API guarantees that retrying on specific 5xx errors is safe.
     """
 
-    def increment(  # type: ignore[no-untyped-def]
+    def increment(
         self,
-        method=None,
-        url=None,
-        response=None,
-        error=None,
-        _pool=None,
-        _stacktrace=None,
-    ):
+        method: str | None = None,
+        url: str | None = None,
+        response: BaseHTTPResponse | None = None,
+        error: Exception | None = None,
+        _pool: ConnectionPool | None = None,
+        _stacktrace: TracebackType | None = None,
+    ) -> Self:
         """Overwrites parent class increment method for logging."""
         if logger.getEffectiveLevel() is logging.DEBUG:
-            status = data = headers = None
+            status: int | None = None
+            data: bytes | None = None
+            headers: Mapping[str, str] | None = None
             if response:
                 status = response.status
                 data = response.data
@@ -244,8 +252,13 @@ class RetrySession(Session):
         self.proxies = proxies or {}
         self.verify = verify
 
-    def request(  # type: ignore[override]
-        self, method: str, url: str, bare: bool = False, **kwargs: Any
+    def request(
+        self,
+        method: str | bytes,
+        url: str | bytes,
+        *args: Any,
+        bare: bool = False,
+        **kwargs: Any,
     ) -> Response:
         """Construct, prepare, and send a ``Request``.
 
@@ -255,6 +268,7 @@ class RetrySession(Session):
         Args:
             method: Method for the new request (e.g. ``POST``).
             url: URL for the new request.
+            *args: Additional positional arguments for the request.
             bare: If ``True``, do not send IBM Quantum specific information
                 (such as access token) in the request or modify the input `url`.
             **kwargs: Additional arguments for the request.
@@ -266,20 +280,22 @@ class RetrySession(Session):
             RequestsApiError: If the request failed.
             IBMNotAuthorizedError: If the auth token is invalid.
         """
+        url_str = url.decode() if isinstance(url, bytes) else url
+        method_str = method.decode() if isinstance(method, bytes) else method
         if bare:
-            final_url = url
+            final_url = url_str
             # Explicitly pass `None` as the `access_token` param, disabling it.
             params = kwargs.get("params", {})
             params.update({"access_token": None})
             kwargs.update({"params": params})
         else:
-            final_url = self.base_url + url
+            final_url = self.base_url + url_str
 
         # Add a timeout to the connection for non-proxy connections.
         if not self.proxies and "timeout" not in kwargs:
             kwargs.update({"timeout": self._timeout})
 
-        headers = self.headers.copy()  # type: ignore
+        headers = self.headers.copy()
         headers.update(kwargs.pop("headers", {}))
 
         # Set default caller
@@ -339,8 +355,10 @@ class RetrySession(Session):
         self._set_custom_header()
 
         try:
-            self._log_request_info(final_url, method, kwargs)
-            response = super().request(method, final_url, headers=headers, **kwargs)
+            self._log_request_info(final_url, method_str, kwargs)
+            response = super().request(
+                method_str, final_url, *args, **{**kwargs, "headers": headers}
+            )
             response.raise_for_status()
         except RequestException as ex:
             # Wrap the requests exceptions into a IBM Q custom one, for
@@ -443,15 +461,15 @@ class RetrySession(Session):
 
     def _set_custom_header(self) -> None:
         """Set custom header."""
-        headers = self.headers.copy()  # type: ignore
+        headers = self.headers.copy()
         if self.custom_header:
             current = headers["X-Qx-Client-Application"]
             if self.custom_header not in current:
                 headers.update({"X-Qx-Client-Application": f"{current}/{self.custom_header}"})
                 self.headers = headers
 
-    def __getstate__(self) -> dict:
+    def __getstate__(self) -> dict[str, Any]:
         """Overwrite Session's getstate to include all attributes."""
-        state = super().__getstate__()  # type: ignore
+        state = super().__getstate__()
         state.update(self.__dict__)
         return state

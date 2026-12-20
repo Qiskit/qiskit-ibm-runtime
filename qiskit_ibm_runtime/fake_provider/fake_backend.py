@@ -19,7 +19,7 @@ import logging
 import os
 import tempfile
 import warnings
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from qiskit import QuantumCircuit
 from qiskit.providers import BackendV2
@@ -38,8 +38,11 @@ from .backend_encoder import BackendEncoder
 from .mid_circuit_conversion import convert_mid_circuit_instructions
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from qiskit.providers import Job, Options
     from qiskit.transpiler import Target
+    from qiskit_aer.noise import NoiseModel
 
     from ..models import QasmBackendConfiguration
     from ..qiskit_runtime_service import QiskitRuntimeService
@@ -108,7 +111,7 @@ class FakeBackendV2(BackendV2):
 
             self.sim = AerSimulator()
             if self.target and self._props_dict:
-                noise_model = self._get_noise_model_from_backend_v2()  # type: ignore
+                noise_model = self._get_noise_model_from_backend_v2()
                 self.sim.set_options(noise_model=noise_model)
                 # Update fake backend default too to avoid overwriting
                 # it when run() is called
@@ -222,7 +225,7 @@ class FakeBackendV2(BackendV2):
             conf = BackendConfiguration.from_dict(self._conf_dict)
             props = None
             if self._props_dict is not None:
-                props = BackendProperties.from_dict(self._props_dict)  # type: ignore
+                props = BackendProperties.from_dict(self._props_dict)
 
             self._target = convert_to_target(
                 configuration=conf,
@@ -326,19 +329,20 @@ class FakeBackendV2(BackendV2):
             run_input = convert_mid_circuit_instructions(run_input)
         else:
             run_input = [convert_mid_circuit_instructions(circuit) for circuit in run_input]
-        self.sim._options = self._options  # type: ignore[attr-defined]
-        job = self.sim.run(run_input, **options)  # type: ignore[attr-defined]
+        self.sim = cast("BackendV2", self.sim)
+        self.sim._options = self._options
+        job = self.sim.run(run_input, **options)
         return job
 
-    def _get_noise_model_from_backend_v2(  # type: ignore
+    def _get_noise_model_from_backend_v2(
         self,
-        gate_error=True,
-        readout_error=True,
-        thermal_relaxation=True,
-        temperature=0,
-        gate_lengths=None,
-        gate_length_units="ns",
-    ):
+        gate_error: bool = True,
+        readout_error: bool = True,
+        thermal_relaxation: bool = True,
+        temperature: float = 0,
+        gate_lengths: Sequence[tuple[str, Sequence[int] | None, float]] | None = None,
+        gate_length_units: str = "ns",
+    ) -> NoiseModel:
         """Build noise model from BackendV2.
 
         This is a temporary fix until qiskit-aer supports building noise model
@@ -496,7 +500,7 @@ class FakeBackendV2(BackendV2):
                 with open(props_path, "w", encoding="utf-8") as fd:
                     fd.write(json.dumps(real_props.to_dict(), cls=BackendEncoder))
 
-            self._conf_dict = self._get_conf_dict_from_json()  # type: ignore[unreachable]
+            self._conf_dict = self._get_conf_dict_from_json()
             self._set_props_dict_from_json()
 
             updated_configuration = BackendConfiguration.from_dict(self._conf_dict)
