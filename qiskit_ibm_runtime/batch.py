@@ -82,7 +82,7 @@ class Batch(Session):
                 jobs.append(job)
 
     For more details, check the "`Run jobs in a batch
-    <https://quantum.cloud.ibm.com/docs/ibm-quantum-compute/run-jobs-batch>`_" page.
+    <https://quantum.cloud.ibm.com/docs/guides/run-jobs-batch>`_" page.
 
     Args:
         backend: Instance of ``Backend`` class.
