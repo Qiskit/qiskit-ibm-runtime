@@ -416,14 +416,17 @@ class Session:
                 if response is None:
                     raise IBMInputValueError(f"Session not found: {ex.message}") from None
 
-        response = service._get_api_client().session_details(session_id)
+        session_client = service._get_api_client()
+        response = session_client.session_details(session_id)
         backend_name = response.get("backend_name")
         if not backend_name:
             raise IBMRuntimeError(
                 "The backend of this session is unknown. Try running a job first."
             )
+        # Load the backend from the instance that has the session, not the first one with it.
         backend = service.backend(
             backend_name,
+            instance=session_client._instance,
             use_fractional_gates=use_fractional_gates,
             calibration_id=calibration_id,
         )
